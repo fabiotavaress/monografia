@@ -1,0 +1,168 @@
+\chapter{Revisão Bibliográfica} \label{RevisaoBibliografica}
+
+Este capítulo apresenta a fundamentação teórica e os trabalhos relacionados ao tema desta pesquisa, que se
+insere na interseção entre engenharia de \textit{prompts}, Cadeia de Pensamento (\textit{Chain-of-Thought}), algoritmos evolutivos e otimização multi-objetivo aplicados a Modelos de Linguagem de Grande Escala (\textit{Large Language Models} -- LLMs). A revisão aqui
+apresentada segue os critérios de \citeonline{marconi2003} para a delimitação do problema, a identificação do estado
+da arte e a justificativa da contribuição científica proposta.
+
+% =========================================================
+\section{Trabalhos Relacionados}
+% =========================================================
+
+A engenharia de \textit{prompts} surgiu como uma prática essencial para extrair o melhor desempenho dos LLMs
+modernos, tais como o GPT-4 \cite{achiam2023gpt4} e o Gemini \cite{geminiteam2023}. % Verifique se a chave do Gemini no seu .bib é exatamente geminiteam2023
+Em sua forma manual, porém, a criação de \textit{prompts} eficazes é descrita na literatura como uma ``arte obscura'' (\textit{dark art}), que exige extensa experimentação e conhecimento especializado \cite{sahoo2024systematic}. Diante desse desafio, a otimização automática de \textit{prompts} consolidou-se como uma linha de pesquisa ativa \cite{korzynski2023,marvin2023}.
+
+\subsection{Engenharia Automática de Prompts}
+
+Os primeiros trabalhos de engenharia automática de \textit{prompts} concentraram-se em abordagens livres de
+gradiente, explorando conjuntos predefinidos de instruções para maximizar métricas de desempenho em
+tarefas específicas \cite{zhou2022large}. O método \textit{Automatic Prompt Engineer} (APE), proposto por
+\citeonline{zhou2022large}, demonstrou que LLMs são capazes de gerar e selecionar \textit{prompts} em nível
+comparável a engenheiros humanos, ao adotar uma estratégia iterativa de geração e avaliação de
+candidatos. Apesar dos resultados promissores, o APE opera em um contexto mono-objetivo, buscando
+exclusivamente maximizar a acurácia da tarefa-alvo.
+
+Na mesma linha, o \textit{Promptbreeder} \cite{fernando2024promptbreeder} propôs um mecanismo
+auto-referencial de evolução de \textit{prompts}, no qual o próprio modelo é utilizado para refinar iterativamente
+tanto as instruções quanto as estratégias de mutação. Embora inovador, o método permanece limitado a um
+único objetivo de desempenho, ignorando o custo computacional associado ao tamanho do contexto.
+
+O trabalho de \citeonline{li2023spell} introduziu o SPELL (\textit{Semantic Prompt
+Evolution based on a LLM}), que explora a capacidade semântica de LLMs como operadores de evolução.
+Todavia, o SPELL opera de forma auto-referencial e mono-objetivo, sem modelar explicitamente a relação
+custo-desempenho.
+
+\subsection{Algoritmos Evolutivos para Otimização de Prompts}
+
+A aplicação de Algoritmos Evolutivos (AEs) à otimização de \textit{prompts} mostrou-se particularmente adequada
+pela natureza livre de gradiente do espaço de busca textual \cite{deb2002fast}. O trabalho mais próximo ao
+estado da arte nesse sentido é o EvoPrompt \cite{guo2024connecting}, que conecta LLMs com algoritmos
+evolutivos para otimizar \textit{prompts} discretos. O EvoPrompt utiliza operadores genéticos semânticos --
+cruzamento (\textit{crossover}) e mutação -- implementados por LLMs, obtendo melhorias expressivas de
+desempenho em relação a \textit{prompts} criados manualmente e a outros métodos automáticos. Contudo, o
+EvoPrompt foca exclusivamente na maximização da acurácia, sem considerar o comprimento do \textit{prompt} como
+objetivo de otimização.
+
+No contexto de otimização multi-objetivo aplicada a \textit{prompts}, \citeonline{baumann2024evolutionary} propuseram o EMO-Prompts, que utiliza uma abordagem evolutiva multi-objetivo voltada ao balanceamento de sentimentos nas saídas de LLMs. Embora esse trabalho represente um avanço na direção da otimização multi-objetivo, seu foco recai sobre a maximização do escore de pares de emoções, diferentemente da abordagem proposta nesta pesquisa, que trata do compromisso fundamental entre acurácia e tamanho do contexto em tarefas de raciocínio.
+
+Uma contribuição relevante no cenário nacional é o trabalho de \citeonline{oliveira2024toxic}, que propôs um método iterativo de evolução de \textit{prompts} para classificação de conteúdo tóxico em português, utilizando o modelo Llama 3.1 8B. Os resultados demonstraram a viabilidade do uso de LLMs de menor porte para tarefas de moderação de conteúdo em língua portuguesa, fornecendo uma referência importante para este trabalho no que diz respeito ao uso de modelos e ao idioma.
+
+\subsection{Comparação com a Proposta deste Trabalho}
+
+O presente trabalho inspira-se diretamente no MOPrompt \cite{moprompt2025}, um \textit{framework} de
+otimização evolutiva multi-objetivo (\textit{Evolutionary Multi-objective Optimization} -- EMO) que busca
+simultaneamente maximizar a acurácia e minimizar o comprimento do \textit{prompt} (medido em tokens). Ao contrário
+dos métodos discutidos anteriormente, que otimizam um único objetivo e focam majoritariamente em instruções diretas, a proposta deste trabalho é \textbf{estender o uso do MOPrompt para a otimização de \textit{prompts} de Cadeia de Pensamento (\textit{Chain-of-Thought})}. 
+
+Enquanto os experimentos originais do MOPrompt validaram o mapeamento da fronteira de Pareto em tarefas de classificação simples, este trabalho aprofunda a análise dos compromissos entre desempenho e custo computacional em cenários que exigem raciocínio complexo. Como o \textit{Chain-of-Thought} eleva inerentemente a verbosidade das respostas e requisições, a aplicação da otimização multi-objetivo torna-se ainda mais crítica para a viabilidade operacional de modelos em língua portuguesa.
+
+A Tabela~\ref{tab:trabalhos_relacionados} sintetiza as principais características dos trabalhos discutidos, destacando as semelhanças e diferenças em relação à proposta desta pesquisa.
+
+\begin{table}[H]
+\centering
+\caption{Comparação entre os principais trabalhos relacionados e a proposta desta pesquisa.}
+\label{tab:trabalhos_relacionados}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
+\hline
+\textbf{Trabalho} & \textbf{LLM como} & \textbf{Multi-} & \textbf{Língua} & \textbf{Custo vs.} \\
+                  & \textbf{operador}  & \textbf{objetivo} & \textbf{PT}   & \textbf{Acurácia}  \\
+\hline
+APE \cite{zhou2022large}                               & Sim & Não & Não & Não \\
+Promptbreeder \cite{fernando2024promptbreeder}          & Sim & Não & Não & Não \\
+SPELL \cite{li2023spell}                               & Sim & Não & Não & Não \\
+EvoPrompt \cite{guo2024connecting}                      & Sim & Não & Não & Não \\
+EMO-Prompts \cite{baumann2024evolutionary}             & Não & Sim & Não & Não \\
+\citeonline{oliveira2024toxic}                          & Sim & Não & Sim & Não \\
+MOPrompt \cite{moprompt2025}                           & Sim & Sim & Sim & Sim \\
+\textbf{Este trabalho}                                 & \textbf{Sim} & \textbf{Sim} & \textbf{Sim} & \textbf{Sim} \\
+\hline
+\end{tabular}
+\fonte{Elaborada pelo autor.}
+\end{table}
+
+% =========================================================
+\section{Fundamentação Teórica}
+% =========================================================
+
+Esta seção apresenta os conceitos teóricos necessários à compreensão da metodologia desenvolvida neste
+trabalho. Os temas abordados são: LLMs e estratégias de \textit{prompting}, algoritmos evolutivos e otimização
+multi-objetivo.
+
+\subsection{Modelos de Linguagem de Grande Escala e Prompting}
+
+LLMs são redes neurais profundas treinadas em grandes volumes de dados textuais, o que lhes confere a
+capacidade de compreender e gerar texto em linguagem natural \cite{sahoo2024systematic}. Seu comportamento
+é direcionado por meio de \textit{prompts}, que são instruções em linguagem natural fornecidas como entrada ao
+modelo. Três estratégias de \textit{prompting} são fundamentais para o entendimento deste trabalho:
+
+\begin{itemize}
+    \item \textbf{Prompting zero-shot:} o modelo recebe apenas a instrução da tarefa, sem exemplos de
+    entrada e saída. Essa estratégia é eficiente em termos de tamanho de contexto, mas pode resultar em
+    desempenho inferior em tarefas mais complexas ou com modelos menos especializados.
+
+    \item \textbf{Prompting few-shot:} o \textit{prompt} inclui alguns exemplos (demonstrações) da tarefa, guiando
+    o modelo a produzir respostas mais alinhadas com o comportamento esperado. Embora aumente o tamanho
+    do contexto, essa estratégia tende a melhorar a acurácia, especialmente em modelos menores.
+    
+    \item \textbf{Chain-of-Thought (CoT):} diferentemente das estratégias diretas, o CoT induz o modelo a gerar passos intermediários de raciocínio lógico antes de fornecer a resposta final \cite{wei2022chain, kojima2022large}. É amplamente utilizado em tarefas que exigem deduções matemáticas ou lógicas complexas. No entanto, sua natureza baseada em raciocínio sequencial aumenta consideravelmente a verbosidade da entrada e saída, impactando diretamente os custos computacionais.
+\end{itemize}
+
+Uma métrica central no contexto de LLMs é o número de \textit{tokens} processados. Os \textit{tokens} são as unidades fundamentais de texto manipuladas pelos modelos, e o custo de uso de LLMs comerciais, bem como a carga
+computacional de modelos de código aberto, é diretamente proporcional ao número de \textit{tokens} processados
+\cite{martin2024llmproxy}. O número máximo de \textit{tokens} que um modelo pode processar de uma vez é
+denominado janela de contexto (\textit{context window}) \cite{pawar2024context}.
+
+\subsection{Algoritmos Evolutivos}
+
+Algoritmos Evolutivos (AEs) compõem uma família de métodos de otimização meta-heurísticos baseados em
+população, inspirados nos princípios da evolução biológica \cite{deb2002fast}. Em um AE, uma população de
+soluções candidatas (indivíduos) é mantida e evoluída ao longo de gerações. Cada geração envolve:
+
+\begin{enumerate}
+    \item A avaliação da aptidão (\textit{fitness}) de cada indivíduo segundo uma ou mais funções objetivo.
+    \item A seleção dos melhores indivíduos para reprodução.
+    \item A aplicação de operadores genéticos -- cruzamento (\textit{crossover}) e mutação -- para gerar
+    novos indivíduos (filhos).
+    \item A substituição parcial ou total da população pela nova geração.
+\end{enumerate}
+
+A natureza livre de gradiente dos AEs os torna especialmente adequados para espaços de busca discretos e
+não-diferenciáveis, como o espaço de \textit{prompts} textuais \cite{guo2024connecting}.
+
+\subsection{Otimização Multi-objetivo e Dominância de Pareto}
+
+Muitos problemas reais envolvem a otimização simultânea de múltiplos objetivos conflitantes
+\cite{moreira2019guiding}. Um problema de otimização Multi-objetivo (POM) pode ser formalizado como:
+
+\begin{equation}
+    \min_{\mathbf{x} \in \mathcal{X}} \; \mathbf{F}(\mathbf{x}) = \bigl(f_1(\mathbf{x}),\, f_2(\mathbf{x}),\, \ldots,\, f_m(\mathbf{x})\bigr)
+    \label{eq:mop}
+\end{equation}
+
+\noindent onde $\mathbf{x}$ é o vetor de variáveis de decisão pertencente ao conjunto de soluções viáveis
+$\mathcal{X}$, e $\mathbf{F}(\mathbf{x})$ é o vetor de $m$ funções objetivo a serem minimizadas.
+
+Ao contrário da otimização mono-objetivo, em geral não existe uma única solução que seja ótima para todos
+os objetivos simultaneamente. O conceito de dominância de Pareto formaliza a noção de ótimo nesse
+contexto: uma solução $\mathbf{x}_a$ domina uma solução $\mathbf{x}_b$ (denotado $\mathbf{x}_a \prec
+\mathbf{x}_b$) se e somente se $f_i(\mathbf{x}_a) \leq f_i(\mathbf{x}_b)$ para todo objetivo $i \in
+\{1,\ldots,m\}$, e existe pelo menos um objetivo $j$ para o qual $f_j(\mathbf{x}_a) <
+f_j(\mathbf{x}_b)$. Uma solução $\mathbf{x}^* \in \mathcal{X}$ é dita Pareto-ótima se nenhuma outra
+solução em $\mathcal{X}$ a domina \cite{deb2002fast}.
+
+O conjunto de todas as soluções Pareto-ótimas é denominado \textit{conjunto de Pareto} ($\mathcal{X}_E$),
+e sua imagem no espaço objetivo é a \textit{fronteira de Pareto} ($\mathcal{Y}_N$). A fronteira de Pareto
+representa os melhores compromissos possíveis entre os objetivos conflitantes \cite{moreira2019guiding}.
+
+O algoritmo NSGA-II (\textit{Nondominated Sorting Genetic Algorithm II}) \cite{deb2002fast} é um dos métodos mais utilizados para aproximar a fronteira de Pareto. Ele emprega ordenação por não-dominância para
+classificar a população em frentes de não-dominância e utiliza a distância de \textit{crowding} como critério de
+desempate, favorecendo soluções em regiões menos exploradas do espaço objetivo e garantindo diversidade
+ao longo da fronteira.
+
+No contexto da otimização de \textit{prompts}, a formulação bi-objetivo proposta pelo MOPrompt
+\cite{moprompt2025} minimiza simultaneamente o número de \textit{tokens} do \textit{prompt} ($f_{\text{cost}}$) e a taxa
+de erro da tarefa ($f_{\text{error}}$). Ao transpor essa formulação para a Cadeia de Pensamento (CoT), o conflito entre as métricas torna-se ainda mais evidente, dado que o raciocínio em múltiplos passos leva a um aumento de $f_{\text{cost}}$. A abordagem multi-objetivo, portanto, atua diretamente para produzir um conjunto Pareto-ótimo que oferece os melhores compromissos entre a verbosidade necessária ao raciocínio da IA e a eficiência computacional na execução da tarefa.
+

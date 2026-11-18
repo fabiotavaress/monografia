@@ -1,0 +1,24 @@
+\chapter{Considerações Finais} \label{consideracoes}
+Neste capítulo, apresentam-se as considerações finais referentes ao trabalho desenvolvido. É feita uma recapitulação do alcance dos objetivos propostos, uma síntese dos principais resultados obtidos e a definição de direções para pesquisas futuras.
+%%====== Section ========%
+\section{Conclusão}\label{conclusao}
+O objetivo principal deste trabalho foi propor, implementar e avaliar o \textit{framework} MOPrompt para a otimização evolutiva multi-objetivo de \textit{prompts} de Cadeia de Pensamento (\textit{Chain-of-Thought} -- CoT). Pode-se concluir que os objetivos definidos foram alcançados.
+A revisão bibliográfica permitiu a compreensão aprofundada do estado da arte em engenharia automática de \textit{prompts}, algoritmos evolutivos e otimização de Pareto, evidenciando a viabilidade e a originalidade de aplicar o MOPrompt em tarefas complexas de raciocínio. A formalização matemática do problema bi-objetivo (minimização do erro e do custo de \textit{tokens}) foi estabelecida com rigor, e o ciclo evolutivo -- englobando o uso de um modelo de linguagem aberto (Qwen2.5-3B-Instruct) como operador genético semântico e a integração com o algoritmo NSGA-II -- foi implementado e executado sobre uma tarefa de raciocínio matemático em português.
+Os resultados experimentais indicaram que a otimização multi-objetivo produziu um melhor compromisso global entre custo e desempenho do que a \textit{baseline} mono-objetiva (EvoPrompt), evidenciado por um hipervolume médio superior ($0{,}747$ contra $0{,}689$) e pela disponibilização de um conjunto de soluções de compromisso, em vez de uma única instrução. Sob um critério de seleção justo, a solução do MOPrompt apresentou acurácia ligeiramente superior à da \textit{baseline} ($0{,}440$ contra $0{,}407$), ainda que a escala reduzida do experimento recomende cautela na interpretação de diferenças pequenas. Observou-se, ainda, que as soluções da fronteira de Pareto convergiram para instruções concisas de estilo \textit{Zero-shot}, descartando as formulações \textit{Few-shot} mais verbosas sob a pressão de custo. Esse achado reafirma a relevância da pesquisa em sua vertente de \textit{Green AI}, ao evidenciar a viabilidade de instruções de raciocínio enxutas e o valor de explicitar o compromisso entre eficácia e custo computacional.
+%%====== Section ========%
+\section{Trabalhos Futuros}\label{trabalhosFuturos}
+Como propostas de continuidade do trabalho, destacam-se:
+\begin{itemize}
+    \item \textbf{Ampliação da escala experimental:} repetir os experimentos com populações e números de gerações maiores, conjuntos de dados mais amplos e um número maior de execuções independentes, reduzindo a granularidade das estimativas e fortalecendo a significância estatística dos resultados.
+    \item \textbf{Inclusão de outros avaliadores:} estender a avaliação ao Sabiazinho-3 \cite{abonizio2024sabia3} e a outros LLMs, comparando o comportamento da otimização entre modelos de diferentes portes e especializações em português.
+    \item \textbf{Aprofundamento em Diversidade:} investigar se o processo evolutivo via LLM gera \textit{prompts} com diversidade estrutural e semântica real (ex.: usando métricas como a distância de \textit{Levenshtein}), evitando a estagnação prematura.
+    \item \textbf{Escalabilidade em Outros Modelos:} testar a portabilidade dos \textit{prompts} otimizados em LLMs de maior escala (ex.: Llama-3 8B) para validar a robustez das instruções geradas, bem como o uso de operadores geradores mais capazes.
+\end{itemize}
+%%====== Section ========%
+% A seção abaixo foi comentada pois não há publicações nesta etapa (Monografia I).
+% \section{Publicações Realizadas}\label{publicacoes}
+% \textit{Nota: Caso o trabalho ainda não tenha originado publicações nesta etapa de Monografia I, esta seção pode ser removida ou comentada no código LaTeX.}
+% Os trabalhos seguintes, que foram originados das metodologias e fundamentações teóricas propostas, foram aceitos para apresentação em conferências nacionais:
+% \begin{enumerate}
+%    \item PINTO, F. T.; MOREIRA, G. J. P. Título do Artigo a ser definido. Cidade: Conferência, 2026. (Submetido / Em elaboração).
+% \end{enumerate}

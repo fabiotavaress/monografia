@@ -1,0 +1,129 @@
+\chapter{Desenvolvimento} \label{desenvolvimento}
+
+Este capítulo detalha a metodologia adotada para o desenvolvimento e avaliação do \textit{framework} MOPrompt. São descritos o tipo de pesquisa, a arquitetura do sistema proposto, a formulação do problema bi-objetivo, os operadores genéticos implementados por meio de Modelos de Linguagem de Grande Escala (LLMs) e o ciclo evolutivo completo, bem como o protocolo experimental, as métricas de avaliação, os cuidados com a reprodutibilidade e o cronograma de atividades estipulado para a conclusão deste trabalho.
+
+\section{Tipo de Pesquisa}
+
+A presente pesquisa classifica-se como aplicada, de natureza quantitativa e de caráter experimental. É aplicada, pois busca resolver um problema prático da área de Processamento de Linguagem Natural: a mitigação do alto custo computacional, aliada à maximização do desempenho, na formulação de \textit{prompts} de raciocínio estruturado (Cadeia de Pensamento) \cite{moprompt2025}. A abordagem é quantitativa e experimental, pois envolve a implementação de um \textit{framework} de otimização evolutiva (MOPrompt), cujos resultados são mensurados por meio de métricas objetivas (acurácia da resposta final e contagem de \textit{tokens}) sob condições controladas, comparando diferentes modelos e estratégias de instrução passo a passo.
+
+\section{Arquitetura do Framework MOPrompt}
+
+O \textit{framework} MOPrompt consiste em uma abordagem de Otimização Evolutiva Multi-Objetivo (\textit{Evolutionary Multi-objective Optimization} -- EMO) projetada para otimizar \textit{prompts} textuais \cite{moprompt2025}. A arquitetura organiza-se em torno de quatro elementos: a definição formal do problema bi-objetivo, a geração da população inicial de \textit{prompts}, a produção de novos indivíduos por meio de operadores semânticos mediados por LLM e a seleção baseada em dominância de Pareto conduzida pelo algoritmo NSGA-II \cite{deb2002fast, moprompt2025}.
+
+\subsection{Formulação do Problema Bi-objetivo}
+
+O problema de otimização de \textit{prompts} é formalizado visando minimizar duas funções conflitantes simultaneamente \cite{moprompt2025}. Seja $p$ um \textit{prompt} pertencente ao espaço de busca $\mathcal{P}$, o objetivo é encontrar um conjunto Pareto-ótimo tal que:
+
+\begin{equation}
+\min_{p\in\mathcal{P}} F(p) = (f_{cost}(p), f_{error}(p))
+\end{equation}
+
+Onde:
+\begin{itemize}
+    \item $f_{cost}(p)$ representa o custo computacional, medido pelo número de \textit{tokens} do \textit{prompt} $p$, contabilizado pelo \textit{tokenizer} do modelo avaliador para refletir o custo efetivo de inferência;
+    \item $f_{error}(p) = 1 - f_{acc}(p, D, M, S)$ representa a taxa de falha na resolução da tarefa, em que $f_{acc}$ é a acurácia obtida ao aplicar o \textit{prompt} $p$ ao conjunto de avaliação $D$, utilizando o modelo avaliador $M$ e a estratégia de \textit{prompting} $S$ (como \textit{Zero-shot CoT} ou \textit{Few-shot CoT}).
+\end{itemize}
+
+A avaliação de $f_{acc}$ é realizada sobre um mesmo subconjunto fixo de $D$ ao longo de todas as gerações, de modo a garantir que a aptidão dos indivíduos seja comparável e que a pressão seletiva não sofra ruído decorrente da variação das instâncias avaliadas.
+
+\subsection{Geração da População Inicial}
+
+A população inicial é composta por um conjunto de \textit{prompts}-semente de \textit{Chain-of-Thought} redigidos manualmente, incluindo formulações canônicas da literatura, como a instrução \textit{Zero-shot CoT} ``vamos pensar passo a passo'' \cite{kojima2022large} e demonstrações de \textit{Few-shot CoT} de raciocínio matemático \cite{wei2022chain}. Esses indivíduos iniciais fornecem heurísticas de raciocínio diversas que servem de matéria-prima para os operadores semânticos, evitando que a busca parta de uma região excessivamente homogênea do espaço de \textit{prompts}.
+
+\subsection{Operadores Genéticos Semânticos via LLM}
+
+Diferentemente de Algoritmos Evolutivos tradicionais, que aplicam mutações heurísticas em nível de caracteres ou palavras, o MOPrompt utiliza um LLM gerador para executar operações genéticas semânticas \cite{moprompt2025}. Neste trabalho, adota-se como gerador o modelo de linguagem aberto Qwen2.5-3B-Instruct \cite{qwen2025}, executado localmente; essa escolha elimina custos de API e favorece a reprodutibilidade dos experimentos, alinhando-se aos preceitos de \textit{Green AI}. O processo ocorre por meio de uma instrução estruturada que orienta o modelo a agir como um otimizador de \textit{prompts} focado na eficiência do raciocínio.
+
+O operador combina o cruzamento (\textit{crossover}) e a mutação em uma única etapa: dadas duas soluções parentais, o LLM gerador é instruído a combinar os atributos e as heurísticas de raciocínio de ambas, mantendo a coerência lógica da tarefa. Simultaneamente, ele introduz uma leve variação (mutação) sintática ou de vocabulário, resultando em um novo indivíduo (filho) com alto valor semântico e forte estruturação diretiva. A intensidade dessa variação é regulada pela temperatura de amostragem do modelo gerador, parâmetro mantido fixo em todos os ensaios para assegurar a reprodutibilidade do processo.
+
+\subsection{Integração com o Algoritmo NSGA-II}
+
+Para a seleção dos indivíduos, o \textit{framework} integra o algoritmo NSGA-II (\textit{Nondominated Sorting Genetic Algorithm II}) \cite{deb2002fast}. A cada geração, a população unida de pais e filhos é organizada em frentes de não-dominância (\textit{non-dominated fronts}). A seleção para a próxima geração prioriza as melhores frentes. Para manter a diversidade das soluções textuais e evitar a convergência prematura, o algoritmo utiliza a distância de \textit{crowding} como critério de desempate, favorecendo \textit{prompts} localizados em regiões menos exploradas do espaço objetivo \cite{deb2002fast, moprompt2025}.
+
+\subsection{Ciclo Evolutivo do MOPrompt}
+
+A integração entre a formulação bi-objetivo, os operadores semânticos e a seleção NSGA-II define o ciclo evolutivo completo do \textit{framework}, sintetizado no Algoritmo~\ref{alg:moprompt}. Partindo da população inicial de \textit{prompts}-semente, o processo repete, a cada geração, a produção de descendentes pelo operador mediado por LLM, a avaliação bi-objetiva desses descendentes e a seleção elitista das melhores soluções, encerrando-se ao atingir o número máximo de gerações e retornando a fronteira de Pareto aproximada.
+
+\begin{algorithm2e}[H]
+\footnotesize
+\caption{Ciclo evolutivo do \textit{framework} MOPrompt.}
+\label{alg:moprompt}
+\KwIn{população inicial $P_0$ de tamanho $N$; número de gerações $G$; conjunto de avaliação $D$; modelo avaliador $M$; estratégia de \textit{prompting} $S$; LLM gerador $L$.}
+\KwOut{aproximação da fronteira de Pareto de \textit{prompts}.}
+\ForEach{$p \in P_0$}{
+    avaliar $F(p) = (f_{cost}(p),\, f_{error}(p))$ usando $M$ e $S$ sobre $D$\;
+}
+$P \leftarrow P_0$\;
+\For{$g \leftarrow 1$ \KwTo $G$}{
+    $Q \leftarrow \emptyset$\;
+    \While{$|Q| < N$}{
+        selecionar dois pais $(p_a, p_b)$ de $P$ por torneio binário (dominância + \textit{crowding})\;
+        $filho \leftarrow L(p_a, p_b)$ \tcp*{cruzamento e mutação semânticos}
+        avaliar $F(filho)$ usando $M$ e $S$ sobre $D$\;
+        $Q \leftarrow Q \cup \{filho\}$\;
+    }
+    $R \leftarrow P \cup Q$\;
+    frentes $\leftarrow$ ordenação por não-dominância de $R$\;
+    $P \leftarrow$ selecionar $N$ indivíduos de frentes por dominância e distância de \textit{crowding}\;
+}
+\Return{primeira frente de não-dominância de $P$}\;
+\end{algorithm2e}
+
+\section{Protocolo Experimental}
+
+Para avaliar a eficácia do MOPrompt na otimização de \textit{Chain-of-Thought}, será conduzido um experimento voltado à resolução de problemas que exigem raciocínio lógico-matemático em língua portuguesa.
+
+\subsection{Base de Dados e Modelos}
+
+Os experimentos utilizarão um subconjunto de problemas de uma versão em português do \textit{dataset} de raciocínio matemático GSM8K \cite{cobbe2021training}, obtido por tradução e adaptação dos enunciados. Essa escolha justifica-se pela necessidade metodológica de avaliar a eficácia do \textit{Chain-of-Thought} em um domínio no qual o raciocínio em múltiplas etapas é indispensável para o acerto da resposta final. Para viabilizar o custo computacional do ciclo evolutivo, o conjunto é dividido em duas partições disjuntas: um conjunto de desenvolvimento, empregado no cálculo da aptidão ($f_{acc}$) durante a evolução, e um conjunto de teste, reservado para a avaliação final das soluções da fronteira de Pareto. Essa separação evita o sobreajuste dos \textit{prompts} às instâncias vistas durante a otimização.
+
+A avaliação de aptidão (\textit{fitness}) dos \textit{prompts} gerados é conduzida utilizando LLMs que atuam como avaliadores das respostas lógicas:
+\begin{itemize}
+    \item \textbf{Gemma-2B:} modelo de código aberto desenvolvido com base na pesquisa da Google \cite{team2024gemma}, adotado como avaliador principal nesta etapa por ser executável localmente, sem custo, em GPU gratuita;
+    \item \textbf{Sabiazinho-3:} modelo treinado especificamente para o português brasileiro pela Maritaca AI \cite{abonizio2024sabia3}, considerado como avaliador complementar; sua utilização depende de acesso via API paga e fica indicada como extensão (ver Capítulo~\ref{consideracoes}).
+\end{itemize}
+
+\subsection{Métricas de Avaliação}
+
+A comparação entre as abordagens apoia-se em métricas que capturam, de forma independente, os dois objetivos conflitantes e a qualidade global do conjunto de soluções:
+
+\begin{itemize}
+    \item \textbf{Acurácia (\textit{exact match}):} proporção de problemas em que a resposta numérica final produzida pelo modelo coincide com o gabarito. A resposta final é extraída da saída do modelo por um procedimento determinístico de \textit{parsing}, isolando o valor numérico conclusivo da cadeia de raciocínio.
+    \item \textbf{Custo em \textit{tokens}:} número de \textit{tokens} do \textit{prompt}, associado diretamente ao custo financeiro e computacional de inferência.
+    \item \textbf{Hipervolume:} indicador de qualidade multi-objetivo que mede a área do espaço objetivo dominada pelo conjunto de soluções em relação a um ponto de referência fixo \cite{deb2002fast}. Por sintetizar simultaneamente a convergência e a diversidade da fronteira, o hipervolume é adotado como métrica principal na comparação entre o MOPrompt e a \textit{baseline} mono-objetivo.
+\end{itemize}
+
+Para reduzir o efeito da estocasticidade inerente aos operadores baseados em LLM e ao processo evolutivo, cada configuração experimental é executada em múltiplas repetições independentes, com sementes distintas, sendo os resultados reportados por meio de medidas de tendência central e de dispersão.
+
+\subsection{Parâmetros e Baseline}
+
+Os ensaios são executados configurando o algoritmo genético com uma população de 8 indivíduos ao longo de 6 gerações, em 3 execuções independentes com sementes distintas. Essa configuração foi dimensionada para viabilizar a execução integral do ciclo evolutivo em ambiente de GPU gratuito (Google Colab, placa T4), no qual cada avaliação exige a inferência de um modelo de linguagem sobre o conjunto de desenvolvimento. As análises compreendem estratégias indutoras de raciocínio: \textit{Zero-shot CoT} (por exemplo, instruindo o modelo a ``pensar passo a passo'' \cite{kojima2022large}) e \textit{Few-shot CoT} (com exemplos de demonstração de lógica matemática \cite{wei2022chain}). Para assegurar a reprodutibilidade, mantêm-se fixas, entre as configurações comparadas, a temperatura do LLM gerador, as versões dos modelos avaliadores e as partições de dados.
+
+Como linha de base (\textit{baseline}) metodológica, o \textit{framework} será comparado com uma implementação do \textit{EvoPrompt} \cite{guo2024connecting}, uma abordagem mono-objetivo focada exclusivamente em maximizar a acurácia. Como o EvoPrompt produz uma única solução, ao passo que o MOPrompt entrega um conjunto de soluções, a comparação é feita em duas frentes: (i) confrontando a solução de maior acurácia da fronteira do MOPrompt com a solução do \textit{baseline}, quanto a acurácia e custo em \textit{tokens}; e (ii) avaliando o ganho global de compromisso por meio do hipervolume. O objetivo desta comparação é validar as vantagens do rastreamento da fronteira de Pareto frente à economia expressiva de \textit{tokens} obtida ao otimizarmos as cadeias de pensamento \cite{moprompt2025}.
+
+\section{Cronograma de Atividades}
+
+Para o desenvolvimento sistemático das etapas estipuladas e a conclusão da Monografia II, foi estabelecido um cronograma com as previsões de execução para o segundo semestre de 2026. A Tabela \ref{tab:cronograma} detalha as atividades planejadas desde a pesquisa teórica até a defesa final do Trabalho de Conclusão de Curso.
+
+\begin{table}[H]
+\centering
+\caption{Cronograma de atividades para o desenvolvimento da Monografia II.}
+\label{tab:cronograma}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccccc}
+\hline
+\textbf{Atividades} & \textbf{Jun} & \textbf{Jul} & \textbf{Ago} & \textbf{Set} & \textbf{Out} & \textbf{Nov} & \textbf{Dez} \\
+\hline
+1. Revisão bibliográfica e definição metodológica & X & & & & & & \\
+2. Entrega e aprovação da Monografia I & X & X & & & & & \\
+3. Implementação do \textit{framework} MOPrompt & & X & X & & & & \\
+4. Execução dos experimentos e coleta de dados & & & X & X & & & \\
+5. Análise de resultados (Acurácia vs. Custo) & & & & X & X & & \\
+6. Redação dos capítulos de Resultados e Conclusão & & & & & X & X & \\
+7. Revisão final do texto e formatação ABNT & & & & & & X & \\
+8. Defesa da Monografia II & & & & & & & X \\
+\hline
+\end{tabular}
+\fonte{Elaborada pelo autor.}
+\end{table}

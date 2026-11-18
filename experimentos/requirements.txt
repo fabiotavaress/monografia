@@ -1,0 +1,15 @@
+# Dependências do experimento MOPrompt.
+# O NÚCLEO (core.py, NSGA-II, hipervolume, exact-match) roda só com a biblioteca
+# padrão do Python. As libs abaixo são para o experimento REAL (APIs/GPU/gráficos).
+
+openai>=1.40            # operador gerador (GPT-4o mini) e cliente Maritaca
+matplotlib>=3.7         # gráficos (fronteira de Pareto, hipervolume)
+
+# Avaliador Gemma-2B local (precisa de GPU para ser viável) — Google Colab serve:
+transformers>=4.44
+torch>=2.2
+accelerate>=0.33
+
+# Base de dados GSM8K e contagem de tokens:
+datasets>=2.20
+tiktoken>=0.7           # contagem aproximada de tokens p/ a API da Maritaca

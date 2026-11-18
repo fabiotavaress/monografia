@@ -1,0 +1,28 @@
+# Artefatos de compilação do LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.bbl
+*.blg
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.idx
+*.ind
+*.ilg
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Segredos (nunca versionar)
+.env
+*/.env
+
+# Resultados brutos de execução (opcional)
+experimentos/resultados/

@@ -1,0 +1,169 @@
+\chapter{Experimentação Prática e Resultados} \label{resultado}
+
+Este capítulo apresenta a experimentação prática realizada com o \textit{framework} MOPrompt na otimização de \textit{prompts} de Cadeia de Pensamento (\textit{Chain-of-Thought} -- CoT), bem como a análise dos resultados obtidos. São descritas a configuração efetivamente executada, o mapeamento da fronteira de Pareto, a comparação com a \textit{baseline} mono-objetivo (EvoPrompt), a evolução do hipervolume e a discussão dos achados à luz das questões de pesquisa. Por fim, são apontadas as limitações da avaliação conduzida.
+
+\section{Configuração Experimental}
+
+O \textit{framework} foi implementado em linguagem Python, reproduzindo o ciclo evolutivo descrito no Capítulo~\ref{desenvolvimento} (Algoritmo~\ref{alg:moprompt}): população inicial de \textit{prompts}-semente de CoT, geração de descendentes por operador semântico mediado por LLM, avaliação bi-objetiva e seleção NSGA-II. Como \textit{baseline}, implementou-se uma versão mono-objetivo inspirada no EvoPrompt \cite{guo2024connecting}, que otimiza exclusivamente a acurácia.
+
+A base de dados foi construída a partir de um subconjunto do \textit{dataset} de raciocínio matemático GSM8K \cite{cobbe2021training}, traduzido para o português, totalizando 70 problemas divididos em duas partições disjuntas: um conjunto de desenvolvimento (20 problemas), utilizado no cálculo da aptidão durante a evolução, e um conjunto de teste (50 problemas), reservado para a avaliação final das soluções da fronteira de Pareto. O papel de operador genético semântico coube ao modelo aberto Qwen2.5-3B-Instruct \cite{qwen2025}, e a avaliação das respostas foi conduzida com o Gemma-2B \cite{team2024gemma}, ambos executados em GPU gratuita (Google Colab, placa T4).
+
+O algoritmo foi configurado com população de 8 indivíduos ao longo de 6 gerações, em 3 execuções independentes com sementes distintas, de modo a reportar os resultados por meio de média e desvio-padrão. As métricas adotadas foram a acurácia (\textit{exact match} da resposta numérica final), o custo em \textit{tokens} do \textit{prompt} e o hipervolume como indicador de qualidade da fronteira de Pareto. A Tabela~\ref{tab:config} resume a configuração.
+
+\begin{table}[H]
+\centering
+\caption{Configuração experimental adotada.}
+\label{tab:config}
+\small
+\begin{tabular}{ll}
+\hline
+\textbf{Elemento} & \textbf{Valor} \\
+\hline
+Operador gerador (crossover+mutação) & Qwen2.5-3B-Instruct \\
+Avaliador (\textit{fitness}) & Gemma-2B \\
+Base de dados & GSM8K (pt), 70 problemas \\
+Partições & 20 desenvolvimento / 50 teste \\
+População & 8 indivíduos \\
+Gerações & 6 \\
+Execuções independentes (sementes) & 3 \\
+\textit{Baseline} & EvoPrompt (mono-objetivo) \\
+Ambiente & Google Colab, GPU T4 \\
+\hline
+\end{tabular}
+\fonte{Elaborada pelo autor.}
+\end{table}
+
+\section{Mapeamento da Fronteira de Pareto em Tarefas de Raciocínio}
+
+A Tabela~\ref{tab:comparativo} sintetiza o desempenho do MOPrompt frente à \textit{baseline} EvoPrompt, em termos de acurácia no conjunto de teste, custo em \textit{tokens} e hipervolume. Para garantir uma comparação justa, a solução única reportada para cada abordagem foi escolhida pelo mesmo critério: a de maior acurácia no conjunto de \textbf{desenvolvimento} (com desempate por menor número de \textit{tokens}), reportando-se em seguida seu desempenho no conjunto de \textbf{teste}, nunca visto durante a otimização. Os valores correspondem à média e ao desvio-padrão sobre as três execuções independentes.
+
+\begin{table}[H]
+\centering
+\caption{Comparação entre MOPrompt e o \textit{baseline} EvoPrompt (média $\pm$ desvio-padrão sobre 3 execuções).}
+\label{tab:comparativo}
+\small
+\begin{tabular}{lccc}
+\hline
+\textbf{Abordagem} & \textbf{Acurácia (teste)} & \textbf{Tokens} & \textbf{Hipervolume} \\
+\hline
+EvoPrompt (mono-objetivo) & $0{,}407 \pm 0{,}025$ & $28{,}7 \pm 2{,}5$ & $0{,}689 \pm 0{,}027$ \\
+MOPrompt (solução selecionada no \textit{dev}) & $0{,}440 \pm 0{,}000$ & $36{,}7 \pm 5{,}9$ & $0{,}747 \pm 0{,}042$ \\
+\hline
+\end{tabular}
+\fonte{Elaborada pelo autor.}
+\end{table}
+
+A figura a seguir apresenta a fronteira de Pareto obtida, relacionando o custo (número de \textit{tokens}) e a acurácia das soluções.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{Figuras/pareto.png}
+\caption{Fronteira de Pareto obtida pelo MOPrompt (acurácia \textit{vs.} custo em \textit{tokens}), com a solução do EvoPrompt destacada.}
+\label{fig:pareto}
+\fonte{Elaborada pelo autor.}
+\end{figure}
+
+Sob o critério de seleção justo, a solução do MOPrompt alcançou acurácia média de $0{,}440$ no teste, superior à da \textit{baseline} ($0{,}407$), porém a um custo mais elevado nesse ponto específico ($36{,}7$ contra $28{,}7$ \textit{tokens}). Ou seja, quando se compara uma única solução escolhida pelo mesmo critério, o MOPrompt obtém um ganho modesto de acurácia, e não uma redução simultânea de custo. A principal vantagem da abordagem multi-objetivo manifesta-se no indicador global de qualidade da fronteira: o hipervolume médio do MOPrompt ($0{,}747$) superou o do \textit{baseline} ($0{,}689$), evidenciando que o conjunto de soluções de compromisso produzido cobre melhor o espaço entre acurácia e custo. Cabe ressaltar que, dada a dimensão reduzida dos conjuntos de desenvolvimento (20 problemas) e de teste (50 problemas), as estimativas de acurácia são granulares e sujeitas a ruído, o que recomenda cautela na interpretação de diferenças pequenas.
+
+Para dar transparência à variabilidade entre as execuções, a Tabela~\ref{tab:porsemente} detalha, por semente, a acurácia e o custo da solução selecionada do MOPrompt, o hipervolume final e a solução do \textit{baseline}.
+
+\begin{table}[H]
+\centering
+\caption{Resultados por execução independente (semente). MOPrompt refere-se à solução selecionada no \textit{dev}.}
+\label{tab:porsemente}
+\small
+\begin{tabular}{cccccc}
+\hline
+ & \multicolumn{3}{c}{\textbf{MOPrompt}} & \multicolumn{2}{c}{\textbf{EvoPrompt}} \\
+\textbf{Semente} & \textbf{Acurácia} & \textbf{Tokens} & \textbf{Hipervol.} & \textbf{Acurácia} & \textbf{Tokens} \\
+\hline
+1 & 0{,}440 & 45 & 0{,}744 & 0{,}400 & 28 \\
+2 & 0{,}440 & 33 & 0{,}800 & 0{,}440 & 32 \\
+3 & 0{,}440 & 32 & 0{,}697 & 0{,}380 & 26 \\
+\hline
+\textbf{Média} & \textbf{0{,}440} & \textbf{36{,}7} & \textbf{0{,}747} & \textbf{0{,}407} & \textbf{28{,}7} \\
+\hline
+\end{tabular}
+\fonte{Elaborada pelo autor.}
+\end{table}
+
+\section{Comparação com a Abordagem Mono-objetivo}
+
+Diferentemente do EvoPrompt, que retorna uma única solução, o MOPrompt entrega um conjunto de soluções Pareto-ótimas, permitindo ao usuário escolher o ponto de operação conforme a prioridade (menor custo ou maior acurácia). A Tabela~\ref{tab:fronteira} detalha as soluções da execução de maior hipervolume, ordenadas por custo.
+
+\begin{table}[H]
+\centering
+\caption{Soluções da fronteira de Pareto do MOPrompt (execução de maior hipervolume), ordenadas por custo.}
+\label{tab:fronteira}
+\small
+\begin{tabular}{ccc}
+\hline
+\textbf{\#} & \textbf{Tokens} & \textbf{Acurácia (teste)} \\
+\hline
+1 & 18 & 0{,}480 \\
+2 & 20 & 0{,}420 \\
+3 & 33 & 0{,}440 \\
+\hline
+\end{tabular}
+\fonte{Elaborada pelo autor.}
+\end{table}
+
+Enquanto a \textit{baseline} fornece uma única instrução (cerca de $29$ \textit{tokens}, acurácia de $0{,}407$ no teste), o MOPrompt entregou de $3$ a $6$ soluções por execução, cobrindo desde \textit{prompts} muito curtos ($18$ \textit{tokens}) até formulações mais longas. Observa-se que alguns \textit{prompts} curtos da fronteira apresentaram acurácia de teste competitiva; contudo, essas soluções possuíam menor acurácia no desenvolvimento, de modo que esse desempenho favorável no teste deve ser interpretado com cautela, dada a dimensão reduzida das partições. A principal contribuição, portanto, não reside em um único ponto que domine a \textit{baseline}, mas na disponibilização de um \emph{leque de compromissos} — sintetizado pelo hipervolume superior ($0{,}747$ contra $0{,}689$) — que permite ao usuário selecionar o ponto de operação conforme sua prioridade de custo ou de acurácia.
+
+\section{Análise Qualitativa dos Prompts Otimizados}
+
+Além das métricas numéricas, a inspeção dos \textit{prompts} efetivamente produzidos pelo processo evolutivo é esclarecedora. A Tabela~\ref{tab:prompts} apresenta exemplos representativos: um \textit{prompt}-semente de estilo \textit{Few-shot} (com exemplo de demonstração), a solução do \textit{baseline} EvoPrompt e a solução mais curta da fronteira de Pareto do MOPrompt.
+
+\begin{table}[H]
+\centering
+\caption{Exemplos de \textit{prompts}: da população inicial à solução otimizada.}
+\label{tab:prompts}
+\small
+\begin{tabular}{p{3.0cm}p{7.2cm}c}
+\hline
+\textbf{Origem} & \textbf{Prompt (trecho)} & \textbf{Tokens} \\
+\hline
+Semente (\textit{Few-shot}) & ``Exemplo: P: A Maria tinha 5 maçãs e comprou mais 7\ldots{} R: \ldots{} 5 + 7 = 12. Resposta: 12. Agora resolva, mostrando o raciocínio passo a passo: \{pergunta\}'' & $\approx 60$ \\
+\textit{Baseline} (EvoPrompt) & ``Você é um tutor de matemática. Racionalize o problema passo a passo e termine com `Resposta:'. \{pergunta\}'' & 28 \\
+MOPrompt (fronteira) & ``Resolva este problema matemático, fazendo passos lógicos. \{pergunta\}'' & 18 \\
+\hline
+\end{tabular}
+\fonte{Elaborada pelo autor.}
+\end{table}
+
+Observa-se que a pressão de minimização de \textit{tokens} levou o algoritmo a descartar os exemplos de demonstração do \textit{Few-shot} (dezenas de \textit{tokens}) em favor de instruções \textit{Zero-shot} diretas, que preservam a indução ao raciocínio passo a passo com uma fração do custo. Nota-se, ainda, que o operador gerador aberto ocasionalmente introduziu pequenas imperfeições lexicais (por exemplo, variações como ``passos lógicos'' ou formas menos usuais), um comportamento compatível com o porte reduzido do modelo e coerente com as limitações discutidas na Seção~\ref{sec:limitacoes}.
+
+\section{Evolução do Hipervolume}
+
+A Figura~\ref{fig:hv} apresenta a evolução do hipervolume ao longo das gerações, para as três execuções.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{Figuras/hipervolume.png}
+\caption{Evolução do hipervolume ao longo das gerações (MOPrompt), para as três sementes.}
+\label{fig:hv}
+\fonte{Elaborada pelo autor.}
+\end{figure}
+
+Partindo de um hipervolume inicial de aproximadamente $0{,}694$ em todas as execuções, o processo evolutivo apresentou melhora em todas as sementes, atingindo valores finais de $0{,}744$, $0{,}800$ e $0{,}697$. O ganho ocorreu de forma escalonada, com saltos associados à descoberta de \textit{prompts} que melhoravam a acurácia sem elevar o custo. A variação entre as execuções evidencia a natureza estocástica do operador baseado em LLM, justificando o uso de múltiplas sementes e o relato por média e desvio-padrão.
+
+\section{Discussão à Luz das Questões de Pesquisa}
+
+\begin{itemize}
+    \item \textbf{QP1 (redução de custo sem perda de acurácia):} a resposta é parcial e deve ser qualificada. Em termos de \emph{fronteira}, o MOPrompt disponibilizou soluções de baixo custo (até $18$ \textit{tokens}) e obteve hipervolume superior ao da \textit{baseline} ($0{,}747$ contra $0{,}689$), indicando melhor relação custo-acurácia no conjunto. Entretanto, ao confrontar uma única solução selecionada pelo mesmo critério, o ganho de acurácia foi modesto ($0{,}440$ contra $0{,}407$) e não veio acompanhado de redução de custo nesse ponto ($36{,}7$ contra $28{,}7$ \textit{tokens}). Portanto, não se verificou uma redução drástica e inequívoca de custo sem perda de acurácia; o que se observou foi uma melhora global do compromisso, limitada pela escala reduzida do experimento.
+
+    \item \textbf{QP2 (estrutura das soluções Pareto-ótimas \textit{vs.} mono-objetivo):} enquanto o EvoPrompt fornece uma única instrução, o MOPrompt mapeou de $3$ a $6$ soluções distintas por execução, materializando o \textit{trade-off} em um catálogo de opções. Estruturalmente, as soluções do MOPrompt tenderam a ser instruções diretas e concisas, ao passo que a busca mono-objetiva não possui mecanismo para conter o crescimento do \textit{prompt}.
+
+    \item \textbf{QP3 (impacto das estratégias \textit{Zero-shot} e \textit{Few-shot} CoT):} partindo de uma população inicial mista (contendo ambas as estratégias), observou-se que \emph{todas} as soluções da fronteira de Pareto, nas três execuções, convergiram para instruções de estilo \textit{Zero-shot} (concisas, sem exemplos de demonstração). Os \textit{prompts} de estilo \textit{Few-shot}, naturalmente mais extensos por conterem exemplos, foram eliminados pela pressão de minimização de \textit{tokens}. Esse resultado indica que, sob a restrição de custo, a concisão do \textit{Zero-shot} CoT se mostrou preferível à demonstração explícita do \textit{Few-shot} para o modelo e o domínio avaliados.
+\end{itemize}
+
+\section{Limitações}\label{sec:limitacoes}
+
+A avaliação conduzida possui limitações que devem ser consideradas na interpretação dos resultados e que motivam os trabalhos futuros (Capítulo~\ref{consideracoes}):
+
+\begin{itemize}
+    \item \textbf{Escala computacional:} por restrição de GPU gratuita, utilizou-se uma configuração reduzida (8 indivíduos, 6 gerações, 3 sementes) e um conjunto de dados de porte moderado (70 problemas). Isso torna as estimativas de acurácia relativamente granulares e limita a generalização estatística dos resultados.
+    \item \textbf{Ruído e seleção de soluções:} com partições pequenas (20 de desenvolvimento e 50 de teste), a acurácia no desenvolvimento e no teste mostrou-se apenas fracamente alinhada, o que torna instável a escolha de uma única ``melhor'' solução. Por esse motivo, diferenças pequenas de acurácia entre as abordagens devem ser interpretadas como indicativas, e não conclusivas; o hipervolume, por agregar toda a fronteira, constitui o indicador mais robusto neste cenário.
+    \item \textbf{Modelo gerador aberto:} o uso do Qwen2.5-3B-Instruct como operador semântico, embora elimine custos de API, tende a produzir variações menos sofisticadas que modelos comerciais de maior porte, o que pode restringir a exploração do espaço de \textit{prompts}.
+    \item \textbf{Avaliador único:} nesta etapa, a avaliação foi conduzida apenas com o Gemma-2B. A inclusão do Sabiazinho-3, por depender de acesso via API paga, fica indicada como extensão.
+\end{itemize}

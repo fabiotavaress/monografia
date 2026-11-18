@@ -1,0 +1,26 @@
+%--------------------------------------------------------------------------
+%--------------------- Resumo em Português --------------------------------
+%--------------------------------------------------------------------------
+
+\setlength{\absparsep}{18pt} % ajusta o espaçamento dos parágrafos do resumo
+\begin{resumo}
+A engenharia de \textit{prompts} tem se mostrado essencial para extrair o máximo potencial dos Modelos de Linguagem de Grande Escala (LLMs). No entanto, abordagens convencionais focam majoritariamente na maximização da acurácia, negligenciando os altos custos computacionais e financeiros atrelados ao tamanho do contexto (número de \textit{tokens}). Esse gargalo torna-se especialmente crítico ao utilizar a estratégia de Cadeia de Pensamento (\textit{Chain-of-Thought} -- CoT), que eleva a eficácia do raciocínio lógico à custa de uma verbosidade considerável. Diante disso, esta pesquisa de natureza aplicada e experimental propõe a adaptação do \textit{framework} MOPrompt -- uma abordagem baseada em algoritmos evolutivos multiobjetivo (NSGA-II) com operadores genéticos semânticos mediados por LLMs -- para a otimização automática de \textit{prompts} de CoT em língua portuguesa. O objetivo central é mapear a Fronteira de Pareto que equaciona a alta capacidade de resolução de problemas lógicos com o mínimo consumo de \textit{tokens}. A avaliação foi conduzida em uma tarefa de raciocínio matemático (GSM8K traduzido para o português), empregando o modelo aberto Qwen2.5-3B-Instruct como operador gerador e o Gemma-2B como avaliador. Os resultados indicaram que a otimização multiobjetivo produziu um melhor compromisso global entre acurácia e custo do que a \textit{baseline} mono-objetiva, evidenciado por um hipervolume superior e pela oferta de um conjunto de soluções de compromisso em vez de uma única instrução; sob um critério de seleção justo, a acurácia foi ligeiramente superior à da \textit{baseline}, com as soluções convergindo para instruções concisas de estilo \textit{Zero-shot}. Conclui-se que a abordagem favorece instruções de raciocínio eficientes, contribuindo para os preceitos de \textit{Green AI} e para a viabilidade operacional de aplicações complexas baseadas em LLMs.
+
+ \vspace{\onelineskip}
+ \noindent
+ \textbf{Palavras-chave}: Engenharia de Prompts. Chain-of-Thought. Otimização Multiobjetivo. Algoritmos Evolutivos. Green AI. 
+\end{resumo}
+
+%--------------------------------------------------------------------------
+%--------------------- Resumo em Inglês --------------------------------
+%--------------------------------------------------------------------------
+\begin{resumo}[Abstract]
+ \begin{otherlanguage*}{english}
+Prompt engineering has proven essential for extracting the maximum potential from Large Language Models (LLMs). However, conventional approaches predominantly focus on maximizing accuracy, neglecting the high computational and financial costs associated with context size (number of tokens). This bottleneck becomes especially critical when employing the Chain-of-Thought (CoT) strategy, which enhances logical reasoning efficacy at the expense of considerable verbosity. Therefore, this applied and experimental research proposes the adaptation of the MOPrompt framework---an approach based on multi-objective evolutionary algorithms (NSGA-II) with LLM-mediated semantic genetic operators---for the automatic optimization of CoT prompts in Portuguese. The central objective is to map the Pareto Front that balances high problem-solving capability with minimal token consumption. The evaluation was carried out on a mathematical reasoning task (GSM8K translated into Portuguese), using the open model Qwen2.5-3B-Instruct as the generator operator and Gemma-2B as the evaluator. The results indicated that multi-objective optimization produced a better overall trade-off between accuracy and cost than the single-objective baseline, as evidenced by a higher hypervolume and by providing a set of trade-off solutions instead of a single instruction; under a fair selection criterion, accuracy was slightly higher than the baseline, with solutions converging to concise Zero-shot-style instructions. We conclude that the approach favors efficient reasoning instructions, contributing to the principles of Green AI and the operational viability of complex LLM-based applications.
+
+   \vspace{\onelineskip}
+   \noindent 
+   \textbf{Keywords}: Prompt Engineering. Chain-of-Thought. Multi-objective Optimization. Evolutionary Algorithms. Green AI.
+ \end{otherlanguage*}
+\end{resumo}
+

@@ -1,0 +1,54 @@
+\chapter{Introdução} \label{Introducao}
+
+O surgimento de Modelos de Linguagem de Grande Escala (\textit{Large Language Models} -- LLMs), como o GPT-4 \cite{achiam2023gpt4} e o Gemini \cite{geminiteam2023}, revolucionou o campo do Processamento de Linguagem Natural (\textit{Natural Language Processing} -- NLP), viabilizando aplicações avançadas que vão de assistentes virtuais a sistemas complexos de raciocínio. Embora o desempenho desses modelos seja impressionante, sua eficácia prática permanece intrinsecamente ligada à qualidade das instruções fornecidas, um desafio que impulsiona a área de engenharia de \textit{prompts}. A necessidade de encontrar \textit{prompts} otimizados em um vasto espaço de possibilidades torna o processo de modelagem complexo, frequentemente dependente de tentativa e erro, o que limita a escalabilidade de soluções baseadas em LLMs \cite{guo2024connecting}.
+
+Diante desse cenário, a otimização automática de \textit{prompts} emergiu como uma área de pesquisa promissora. Abordagens baseadas em algoritmos evolutivos, como o EvoPrompt \cite{guo2024connecting}, demonstraram ganhos expressivos de desempenho em relação a instruções elaboradas manualmente. Entretanto, a grande maioria dos métodos existentes concentra-se em um único objetivo -- tipicamente a acurácia da tarefa --, ignorando um fator crítico para aplicações reais: o tamanho do contexto, medido em tokens. O custo computacional e financeiro de utilizar LLMs comerciais é diretamente proporcional ao número de tokens processados \cite{martin2024llmproxy}, de modo que \textit{prompts} excessivamente verbosos podem inviabilizar a implantação de soluções em larga escala.
+
+Para endereçar essa lacuna, este trabalho apresenta e estuda o \textbf{MOPrompt} \cite{moprompt2025}, um \textit{framework} de Otimização Evolutiva Multi-Objetivo (\textit{Evolutionary Multi-objective Optimization} -- EMO) para otimização automática de \textit{prompts}. O MOPrompt otimiza simultaneamente a acurácia e o tamanho do contexto (número de tokens), mapeando a fronteira de Pareto de soluções e oferecendo ao usuário um conjunto de compromissos entre eficiência e desempenho. O \textit{framework} emprega um LLM como operador semântico para realizar operações de cruzamento (\textit{crossover}) e de mutação, e utiliza o algoritmo NSGA-II \cite{deb2002fast} para guiar a evolução da população de \textit{prompts}.
+
+\section{Justificativa}
+
+A crescente adoção de LLMs em aplicações comerciais e científicas impõe desafios práticos relacionados ao custo e à eficiência computacional. Em contextos de uso intensivo, como sistemas que exigem raciocínio complexo ou ferramentas de suporte à decisão, a verbosidade dos \textit{prompts} pode representar um gargalo significativo, elevando custos e reduzindo a velocidade de processamento \cite{martin2024llmproxy, pawar2024context}. Esse gargalo se agrava notoriamente com a adoção de estratégias como a Cadeia de Pensamento (\textit{Chain-of-Thought} -- CoT), que induzem o modelo a raciocinar em etapas, gerando sequências textuais naturalmente mais extensas.
+
+Apesar do avanço das técnicas de otimização automática de \textit{prompts}, a literatura ainda carece de abordagens que tratem explicitamente o compromisso entre desempenho e custo como um problema multi-objetivo, especialmente no escopo de tarefas de raciocínio. Métodos como o EvoPrompt \cite{guo2024connecting} e o APE \cite{zhou2022large} concentram-se exclusivamente na maximização do desempenho. O MOPrompt \cite{moprompt2025} preenche essa lacuna ao aplicar conceitos de dominância de Pareto ao espaço de \textit{prompts}, permitindo identificar soluções altamente eficientes.
+
+Do ponto de vista pessoal, a motivação para este trabalho surge do interesse em compreender como técnicas de otimização inteligente podem ser aplicadas a problemas práticos de engenharia de \textit{prompts}, especialmente em língua portuguesa, onde os recursos e estudos específicos ainda são escassos \cite{oliveira2024toxic}. A oportunidade de contribuir para esse campo, investigando a otimização de instruções de \textit{Chain-of-Thought} por meio de algoritmos evolutivos, alinha-se diretamente aos objetivos da formação em Ciência da Computação e às demandas do mercado tecnológico.
+
+\section{Objetivos}
+
+O \textbf{objetivo principal} deste trabalho é propor, implementar e avaliar o \textit{framework} MOPrompt para a otimização evolutiva multi-objetivo de \textit{prompts} de Cadeia de Pensamento (\textit{Chain-of-Thought} -- CoT). O foco é gerar instruções automatizadas que maximizem a capacidade de raciocínio lógico do modelo, enquanto minimizem o custo computacional (tamanho do contexto) em tarefas em língua portuguesa.
+
+Os \textbf{objetivos específicos} são:
+
+\begin{itemize}
+    \item Formalizar o problema de otimização de \textit{prompts} como um problema bi-objetivo, minimizando simultaneamente o erro de execução da tarefa e o número de tokens do \textit{prompt};
+    \item Implementar operadores genéticos semânticos baseados em LLM (\textit{crossover} e mutação) focados em preservar a coerência de raciocínio durante a geração de novos \textit{prompts} candidatos;
+    \item Integrar o algoritmo NSGA-II \cite{deb2002fast} ao \textit{framework} para seleção baseada em dominância de Pareto e manutenção da diversidade de soluções;
+    \item Avaliar o MOPrompt em uma tarefa de raciocínio lógico ou matemático em português (ex: \textit{dataset} GSM8K traduzido), comparando o desempenho da otimização multi-objetivo com \textit{baselines} utilizando os modelos Gemma-2B \cite{team2024gemma} e Sabiazinho-3 \cite{abonizio2024sabia3};
+    \item Analisar a evolução e o impacto estrutural da técnica de \textit{Chain-of-Thought} sobre o processo de otimização multi-objetivo, investigando como o algoritmo equilibra a verbosidade do raciocínio e a restrição de custo;
+    \item Discutir as limitações do \textit{framework} neste novo contexto e propor direções para trabalhos futuros, explorando a generalização para outras tarefas de alta complexidade semântica.
+\end{itemize}
+
+\section{Questões de Pesquisa}
+
+Para guiar o desenvolvimento e a avaliação desta monografia, foram formuladas as seguintes Questões de Pesquisa (QPs):
+
+\begin{itemize}
+    \item \textbf{QP1:} A abordagem multiobjetivo é capaz de reduzir significativamente o custo computacional (\textit{tokens}) de \textit{prompts} com raciocínio encadeado sem comprometer a acurácia do modelo?
+    \item \textbf{QP2:} Como as soluções Pareto-ótimas geradas pelo \textit{framework} MOPrompt se comportam estruturalmente quando comparadas a instruções otimizadas exclusivamente por abordagens mono-objetivo?
+    \item \textbf{QP3:} Quais são os impactos das diferentes estratégias iniciais (\textit{Zero-shot CoT} versus \textit{Few-shot CoT}) na eficiência evolutiva e na diversidade da Fronteira de Pareto obtida?
+\end{itemize}
+
+\section{Organização do Trabalho}
+
+Este documento está organizado em cinco capítulos, descritos a seguir.
+
+\subsection{Estrutura da Monografia}
+
+\begin{description}
+   \item[Capítulo 1:] Introdução. Apresenta o contexto, a motivação, o problema de pesquisa, os objetivos, as questões norteadoras e a organização do trabalho.
+   \item[Capítulo 2:] Revisão Bibliográfica. Apresenta os conceitos fundamentais sobre LLMs, engenharia de \textit{prompts}, Cadeia de Pensamento (\textit{Chain-of-Thought}), algoritmos evolutivos e otimização multi-objetivo, além dos principais trabalhos relacionados à otimização automática de \textit{prompts}.
+   \item[Capítulo 3:] Desenvolvimento. Descreve em detalhes o \textit{framework} MOPrompt adaptado para instruções de raciocínio, incluindo a formulação do problema bi-objetivo, os operadores genéticos semânticos baseados em LLM, a integração com o NSGA-II e o protocolo experimental adotado.
+   \item[Capítulo 4:] Experimentação Prática e Resultados. Apresenta a configuração experimental efetivamente executada, os resultados obtidos (fronteira de Pareto, comparação com a \textit{baseline} e evolução do hipervolume), a discussão à luz das questões de pesquisa e as limitações da avaliação.
+   \item[Capítulo 5:] Considerações Finais. Sintetiza as contribuições do trabalho, discute suas limitações e aponta direções para pesquisas futuras.
+\end{description}

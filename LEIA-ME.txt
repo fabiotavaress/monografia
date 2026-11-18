@@ -1,0 +1,28 @@
+===========================================================
+  TCC2 - Fábio Tavares Pinto - ORGANIZAÇÃO DA PASTA
+  (atualizado em 04/11/2026)
+===========================================================
+
+>>> ONDE ESTÁ A VERSÃO ATUAL (é o que importa): pasta ENTREGA/
+
+ENTREGA/
+  - TCC2_Monografia_ATUAL_2026-11-04.pdf  -> O PDF MAIS RECENTE do TCC (versão final do texto)
+  - Monografia_2_projeto_Overleaf.zip     -> O projeto LaTeX completo (suba este no Overleaf)
+  - experimentos_MOPrompt.zip             -> O código do experimento (rodar no Colab)
+
+Monografia_2/        -> Pasta-fonte do LaTeX (os arquivos .tex que geram o PDF)
+experimentos/        -> Código-fonte do experimento (framework MOPrompt)
+
+_arquivo/            -> Versões/revisões ANTIGAS (pode ignorar; guardado por segurança)
+
+-----------------------------------------------------------
+FLUXO:
+  - Para EDITAR o texto: use a pasta Monografia_2/ (ou o Overleaf).
+  - Para VER a versão atual: abra o PDF em ENTREGA/.
+  - Sempre que recompilar no Overleaf, baixe o PDF novo e substitua o de ENTREGA/.
+
+FALTA PARA FECHAR (não técnico):
+  1. Orientador (Gladston) revisar e aprovar.
+  2. Preencher banca e data na folha de aprovação.
+  3. Colocar a data na capa.
+===========================================================
