@@ -31,6 +31,7 @@ um conjunto de soluções de compromisso em vez de uma única instrução.
 | **`TCC2_Monografia_Fabio.pdf`** | 📄 Versão final da monografia (PDF). |
 | **`Monografia_2/`** | Código-fonte LaTeX (abnTeX2 / ABNT). |
 | **`experimentos/`** | Código do experimento: *framework* MOPrompt, *baseline* EvoPrompt e notebook do Colab. |
+| **`defesa/`** | Material da defesa: slides (`.pptx`) e roteiro de apresentação (`.pdf`). |
 
 ### Compilar a monografia
 Suba a pasta `Monografia_2/` no [Overleaf](https://www.overleaf.com) (ou use um TeX local) e compile
