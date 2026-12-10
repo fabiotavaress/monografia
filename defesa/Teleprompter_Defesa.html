@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teleprompter — Defesa TCC II · Fábio Tavares Pinto</title>
+<style>
+  :root{
+    --bg:#0b0d10; --panel:#14181d; --line:#262c34;
+    --txt:#f2f5f8; --dim:#8c97a4; --accent:#ffcf4d;
+    --ok:#4fd675; --warn:#ffb020; --over:#ff6a5e;
+    --fs:2.15rem;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg); color:var(--txt);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+    display:flex; flex-direction:column; overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------- cabecalho ---------- */
+  header{
+    flex:0 0 auto; display:flex; align-items:center; gap:1.25rem;
+    padding:.7rem 1.4rem; background:var(--panel);
+    border-bottom:1px solid var(--line);
+  }
+  .kicker{
+    font-size:.72rem; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--accent); font-weight:700; white-space:nowrap;
+  }
+  .counter{font-size:.95rem; color:var(--dim); font-variant-numeric:tabular-nums}
+  .counter b{color:var(--txt); font-size:1.15rem}
+  .clocks{margin-left:auto; display:flex; gap:1.6rem; align-items:center}
+  .clock{text-align:right; font-variant-numeric:tabular-nums; line-height:1.15}
+  .clock .lbl{font-size:.62rem; letter-spacing:.12em; text-transform:uppercase; color:var(--dim)}
+  .clock .val{font-size:1.5rem; font-weight:700}
+  .clock.slide .val{color:var(--ok)}
+  .clock.slide.warn .val{color:var(--warn)}
+  .clock.slide.over .val{color:var(--over)}
+  .clock .goal{font-size:.68rem; color:var(--dim)}
+
+  /* ---------- palco ---------- */
+  main{flex:1 1 auto; position:relative; overflow:hidden}
+  #stage{
+    height:100%; overflow-y:auto; scroll-behavior:smooth;
+    padding:2.4rem clamp(1.2rem,7vw,7rem) 45vh;
+  }
+  #stage::-webkit-scrollbar{width:8px}
+  #stage::-webkit-scrollbar-thumb{background:#2d343d;border-radius:4px}
+
+  .slide-head{
+    display:flex; align-items:baseline; gap:.9rem; flex-wrap:wrap;
+    padding-bottom:.9rem; margin-bottom:1.8rem; border-bottom:1px solid var(--line);
+  }
+  .slide-head .num{
+    font-size:1rem; font-weight:800; color:var(--bg); background:var(--accent);
+    border-radius:.45rem; padding:.18rem .62rem;
+  }
+  .slide-head .sec{
+    font-size:.78rem; letter-spacing:.17em; text-transform:uppercase;
+    color:var(--accent); font-weight:700;
+  }
+  .slide-head .ttl{font-size:1.15rem; color:var(--dim)}
+
+  .fala p{
+    font-size:var(--fs); line-height:1.62; font-weight:400;
+    margin-bottom:1.5em; max-width:46ch; text-wrap:pretty;
+  }
+  .fala b{color:var(--accent); font-weight:700}
+  .fala .q{color:#8fd0ff; font-weight:600}
+
+  .dica{
+    margin-top:2.2rem; max-width:52ch; display:flex; gap:.8rem;
+    padding:1rem 1.2rem; border-left:3px solid var(--accent);
+    background:rgba(255,207,77,.07); border-radius:0 .5rem .5rem 0;
+    font-size:1.02rem; line-height:1.5; color:#dfe6ee;
+  }
+  .dica span:first-child{color:var(--accent); font-weight:700}
+
+  /* ---------- rodape ---------- */
+  footer{flex:0 0 auto; background:var(--panel); border-top:1px solid var(--line)}
+  #bar{height:4px; background:#1e242b}
+  #bar > i{display:block; height:100%; background:var(--accent); width:0; transition:width .25s}
+  .ctrl{
+    display:flex; align-items:center; gap:.5rem; flex-wrap:wrap;
+    padding:.6rem 1.4rem;
+  }
+  button{
+    font:inherit; font-size:.86rem; color:var(--txt); background:#1e242b;
+    border:1px solid var(--line); border-radius:.45rem; padding:.42rem .8rem;
+    cursor:pointer; white-space:nowrap;
+  }
+  button:hover{background:#28303a; border-color:#3a4450}
+  button.on{background:var(--accent); color:#000; border-color:var(--accent); font-weight:700}
+  .keys{margin-left:auto; font-size:.76rem; color:var(--dim); white-space:nowrap}
+  .keys kbd{
+    background:#1e242b; border:1px solid var(--line); border-bottom-width:2px;
+    border-radius:.28rem; padding:.05rem .35rem; font-family:inherit; font-size:.72rem;
+  }
+
+  /* ---------- zonas de clique ---------- */
+  .tap{position:absolute; top:0; bottom:0; width:16%; z-index:5; cursor:pointer}
+  .tap.l{left:0} .tap.r{right:0}
+
+  /* ---------- painel de perguntas ---------- */
+  #qa{
+    position:fixed; inset:0; z-index:20; background:#080a0c;
+    overflow-y:auto; padding:2.4rem clamp(1.2rem,8vw,8rem) 6rem; display:none;
+  }
+  #qa.show{display:block}
+  #qa h2{font-size:1.5rem; color:var(--accent); margin-bottom:.4rem}
+  #qa .sub{color:var(--dim); margin-bottom:2.2rem; font-size:.95rem}
+  #qa article{max-width:60ch; margin-bottom:2rem; border-left:2px solid var(--line); padding-left:1.2rem}
+  #qa h3{font-size:1.18rem; margin-bottom:.6rem; color:#8fd0ff; font-weight:600}
+  #qa p{font-size:1.1rem; line-height:1.62; color:#e4eaf0}
+  #qa p b{color:var(--accent)}
+  #qa .fechar{position:fixed; top:1.1rem; right:1.4rem}
+
+  @media (max-width:720px){
+    :root{--fs:1.45rem}
+    .clocks{gap:.9rem} .clock .val{font-size:1.15rem}
+    .keys{display:none}
+    header{gap:.7rem; padding:.55rem .9rem}
+    #stage{padding:1.4rem 1.1rem 50vh}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="kicker">Teleprompter · Defesa TCC II</div>
+    <div class="counter">slide <b id="cNow">1</b> de <b id="cTot">12</b></div>
+  </div>
+  <div class="clocks">
+    <div class="clock slide" id="clkSlide">
+      <div class="lbl">neste slide</div>
+      <div class="val" id="tSlide">0:00</div>
+      <div class="goal" id="gSlide">meta 0:30</div>
+    </div>
+    <div class="clock">
+      <div class="lbl">total</div>
+      <div class="val" id="tTotal">0:00</div>
+      <div class="goal">meta ~20:00</div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="tap l" id="tapL" title="slide anterior"></div>
+  <div class="tap r" id="tapR" title="próximo slide"></div>
+  <div id="stage"></div>
+</main>
+
+<footer>
+  <div id="bar"><i id="barFill"></i></div>
+  <div class="ctrl">
+    <button id="bPrev">&larr; Anterior</button>
+    <button id="bNext">Próximo &rarr;</button>
+    <button id="bTimer">▶ Cronômetro</button>
+    <button id="bReset">Zerar</button>
+    <button id="bAuto">Auto-rolagem</button>
+    <button id="bMinus">A−</button>
+    <button id="bPlus">A+</button>
+    <button id="bQa">Perguntas da banca</button>
+    <button id="bFull">⛶ Tela cheia</button>
+    <div class="keys">
+      <kbd>→</kbd><kbd>espaço</kbd> avança · <kbd>←</kbd> volta · <kbd>T</kbd> cronômetro ·
+      <kbd>A</kbd> rolagem · <kbd>P</kbd> perguntas · <kbd>F</kbd> tela cheia · <kbd>+/−</kbd> fonte
+    </div>
+  </div>
+</footer>
+
+<div id="qa">
+  <button class="fechar" id="bQaClose">✕ Fechar (Esc)</button>
+  <h2>Perguntas difíceis — respostas prontas</h2>
+  <div class="sub">Abra este painel depois da apresentação, enquanto a banca pergunta. Nunca invente: se não souber, diga que não avaliou aquele ponto e que é um bom trabalho futuro.</div>
+  <div id="qaList"></div>
+</div>
+
+<script>
+/* ===================================================================
+   FALAS DA DEFESA — Fábio Tavares Pinto · TCC II · UFOP · 11/12/2026
+   meta = minutos previstos para o slide (total ~20 min)
+   =================================================================== */
+const SLIDES = [
+{
+  sec:"Capa", ttl:"Abertura e apresentação do trabalho", meta:0.5,
+  fala:[
+    "Bom dia a todos. Meu nome é <b>Fábio Tavares Pinto</b> e vou apresentar o meu Trabalho de Conclusão de Curso, intitulado <b>“Evolução Semântica Multi-Objetivo para Otimização de Prompts de Chain-of-Thought”</b>.",
+    "O trabalho foi orientado pelo <b>professor Gladston Juliano Prates Moreira</b>, e eu agradeço desde já à banca examinadora, os professores <b>Ivan Meneghini</b> e <b>Sara Pinheiro Câmara</b>, por aceitarem avaliá-lo.",
+    "Em uma frase, para situar vocês: eu proponho um framework evolutivo que, em vez de perseguir apenas a acurácia, <b>equilibra acurácia e custo em tokens</b> na construção de prompts de raciocínio."
+  ],
+  dica:"Sem pressa aqui. Diga o título por inteiro, olhando para a banca — é a única vez que ele é falado."
+},
+{
+  sec:"Motivação", ttl:"O problema", meta:2,
+  fala:[
+    "Hoje a eficácia de um modelo de linguagem depende diretamente da qualidade da instrução que a gente escreve. O mesmo modelo, com prompts diferentes, entrega resultados muito diferentes — e é por isso que otimização de prompt virou uma área de pesquisa por si só.",
+    "Só que existe um segundo lado dessa conta, que quase sempre fica de fora: o <b>custo</b>. Tanto o custo financeiro quanto o computacional de usar um LLM é <b>proporcional ao número de tokens</b> processados. Prompt mais longo significa resposta mais longa, mais memória, mais tempo e mais dinheiro.",
+    "E aí entra o <b>Chain-of-Thought</b>. Pedir que o modelo pense passo a passo melhora bastante o raciocínio, especialmente em problemas matemáticos. Mas é justamente a técnica que mais <b>aumenta a verbosidade</b>: ela infla o prompt e infla a saída.",
+    "A lacuna é essa: quase todos os métodos de otimização de prompts maximizam <b>somente a acurácia</b> e ignoram o custo. Com Chain-of-Thought, ignorar o custo é ainda mais grave — e é exatamente esse o problema que o trabalho ataca."
+  ],
+  dica:"Esse é o slide que justifica o trabalho. Fale com convicção e deixe a palavra “lacuna” bem marcada."
+},
+{
+  sec:"Proposta", ttl:"Objetivo e questões de pesquisa", meta:1,
+  fala:[
+    "O objetivo do trabalho é <b>adaptar o framework MOPrompt</b> para otimizar prompts de Chain-of-Thought em tarefas de raciocínio, minimizando ao mesmo tempo o <b>erro</b> e o <b>custo em tokens</b>. O MOPrompt foi proposto e validado em classificação de sentimentos; aqui eu levo ele para o raciocínio.",
+    "Três questões de pesquisa guiam a apresentação. <span class='q'>QP1</span>: é possível reduzir o custo em tokens sem comprometer a acurácia? <span class='q'>QP2</span>: como as soluções Pareto-ótimas se comparam com a abordagem mono-objetivo? E <span class='q'>QP3</span>: qual é o impacto das estratégias zero-shot e few-shot?",
+    "Eu volto nessas três perguntas no final, para responder uma a uma."
+  ],
+  dica:"Leia as três QPs com ritmo, sem comentar cada uma — elas voltam no slide 11."
+},
+{
+  sec:"Fundamentação", ttl:"Conceitos-chave", meta:2,
+  fala:[
+    "Quatro conceitos sustentam o trabalho; vou passar rápido por eles.",
+    "<b>Chain-of-Thought</b> é a técnica que induz o modelo a gerar passos intermediários de raciocínio antes de dar a resposta final.",
+    "<b>Algoritmos evolutivos</b> são uma busca populacional inspirada na evolução natural: eu mantenho um conjunto de candidatos e aplico seleção, cruzamento e mutação ao longo de gerações.",
+    "<b>Dominância de Pareto</b> é o que formaliza o compromisso entre objetivos: uma solução A domina uma solução B se <b>não perde em nenhum objetivo e ganha em pelo menos um</b>. As soluções que ninguém domina formam a fronteira de Pareto, e o <b>NSGA-II</b> é o algoritmo que aproxima essa fronteira mantendo a diversidade.",
+    "E o <b>hipervolume</b> é a métrica que resume a qualidade da fronteira inteira: ele mede o quanto o conjunto de soluções cobre o espaço acurácia versus custo. <b>Quanto maior o hipervolume, melhor a fronteira.</b>"
+  ],
+  dica:"Hipervolume é uma das perguntas mais prováveis da banca. Fale essa definição com segurança — ela está pronta no painel de perguntas."
+},
+{
+  sec:"Estado da arte", ttl:"Trabalhos relacionados", meta:1.5,
+  fala:[
+    "Esta tabela posiciona o trabalho. A maioria dos métodos — <b>APE, Promptbreeder, SPELL e EvoPrompt</b> — usa um LLM como operador, mas é <b>mono-objetivo</b>: otimiza só a acurácia, em inglês, e não considera o custo.",
+    "O <b>EMO-Prompts</b> é multi-objetivo, mas os objetivos dele são emoções no texto gerado, não custo e acurácia. O trabalho do Oliveira, de 2024, traz o português, mas segue mono-objetivo.",
+    "O <b>MOPrompt</b> é o que mais se aproxima — e foi proposto justamente pelo meu orientador junto com os dois membros desta banca. Ele já otimiza custo e acurácia em português, validado em análise de sentimentos.",
+    "A minha contribuição é a <b>última linha</b>: levar essa abordagem da classificação para o <b>raciocínio com Chain-of-Thought</b> e, além disso, trocar o operador comercial por um modelo <b>totalmente aberto e gratuito</b>."
+  ],
+  dica:"Reconhecer a autoria do MOPrompt na banca pega bem. Depois puxe a atenção para a última linha da tabela."
+},
+{
+  sec:"Metodologia", ttl:"O framework MOPrompt — slide central", meta:3,
+  fala:[
+    "Este é o coração do trabalho, então eu vou com calma.",
+    "Eu formalizo a otimização de prompt como um problema <b>bi-objetivo</b>: dado um prompt, eu quero minimizar um vetor de duas componentes — o <b>custo em tokens</b> e o <b>erro</b>, que é um menos a acurácia. Como os dois objetivos estão em conflito, não existe uma única solução ótima, e sim um <b>conjunto de soluções de compromisso</b>.",
+    "O ciclo evolutivo tem quatro etapas. <b>Primeiro</b>, eu parto de uma população inicial de prompts de Chain-of-Thought, as sementes. <b>Segundo</b>, um LLM atua como operador genético: ele recebe dois prompts-pais e gera um filho, fazendo o papel de cruzamento e mutação ao mesmo tempo — a instrução pede para combinar a lógica dos dois e produzir uma versão <b>mais concisa</b>, preservando a tarefa.",
+    "<b>Terceiro</b>, cada filho é avaliado nos dois objetivos: o prompt resolve os problemas e eu meço a acurácia e a quantidade de tokens. <b>Quarto</b>, o <b>NSGA-II</b> faz a seleção, por ordenação de dominância e distância de multidão — o que mantém a diversidade ao longo de toda a fronteira, em vez de empilhar as soluções em um único ponto.",
+    "Isso se repete a cada geração. E um ponto importante: o operador aqui é o <b>Qwen2.5-3B-Instruct</b>, um modelo aberto. Ou seja, quem gera as variações de prompt não é um modelo comercial pago."
+  ],
+  dica:"Se a banca interromper em algum lugar, é aqui. Respire entre as quatro etapas e aponte para o diagrama."
+},
+{
+  sec:"Experimento", ttl:"Configuração experimental", meta:1.5,
+  fala:[
+    "A configuração experimental, em resumo. O gerador, que faz o papel de operador, é o <b>Qwen2.5-3B-Instruct</b>. O avaliador, que calcula o fitness resolvendo os problemas, é o <b>Gemma-2B</b>.",
+    "A base é o <b>GSM8K traduzido para o português</b>, com <b>70 problemas</b>, divididos em <b>20 de desenvolvimento e 50 de teste</b>. Essa separação é fundamental: a evolução só vê os 20 de desenvolvimento, e os 50 de teste ficam intocados até a avaliação final — é o que impede que o resultado fique viciado.",
+    "População de <b>8</b> indivíduos, <b>6 gerações</b> e <b>3 execuções independentes</b> com sementes diferentes. A baseline é o <b>EvoPrompt</b>, que é mono-objetivo. As métricas são acurácia por correspondência exata, número de tokens e hipervolume.",
+    "Tudo isso rodou no <b>Google Colab, em uma GPU T4, sem nenhum custo</b> — e isso é parte da proposta: ser reprodutível por qualquer pessoa, alinhado à ideia de <b>Green AI</b>."
+  ],
+  dica:"Dois pontos que a banca costuma cobrar: por que dev/teste separados (não viciar) e por que modelos abertos (custo zero + reprodutibilidade)."
+},
+{
+  sec:"Resultados", ttl:"MOPrompt vs. EvoPrompt", meta:2,
+  fala:[
+    "Agora os números. O resultado mais sólido é o <b>hipervolume: 0,747 para o MOPrompt contra 0,689 do EvoPrompt</b>. Isso significa que o conjunto de soluções do MOPrompt <b>cobre melhor o espaço custo-acurácia</b> — é o melhor compromisso global.",
+    "Na acurácia, para que a comparação fosse justa, eu selecionei <b>uma única solução</b> da fronteira usando o mesmo critério da baseline: a de maior acurácia no conjunto de desenvolvimento. Nessa seleção, o MOPrompt ficou em <b>0,440 contra 0,407</b> do EvoPrompt.",
+    "E eu quero ser honesto sobre o outro lado da tabela: nesse ponto único, o MOPrompt usou <b>mais tokens — 36,7 contra 28,7</b>. Isso é consequência direta do critério de seleção: escolher a solução mais acurada tende a escolher também a mais verbosa.",
+    "Então a leitura correta <b>não</b> é que o MOPrompt dominou a baseline em todos os eixos. É que ele entrega um <b>conjunto de opções</b> e um <b>compromisso global melhor</b> — e isso é exatamente o que o hipervolume captura."
+  ],
+  dica:"Não use a palavra “dominou”. Use “melhor compromisso global”. Admitir os 36,7 tokens antes da banca apontar tira a força da crítica."
+},
+{
+  sec:"Resultados", ttl:"Fronteira de Pareto e evolução do hipervolume", meta:1.5,
+  fala:[
+    "Estas duas figuras mostram o mesmo resultado de outra forma. À <b>esquerda</b>, a fronteira de Pareto: o MOPrompt entrega <b>várias soluções</b> de compromisso, de prompts bem curtos a prompts mais longos, enquanto a baseline é <b>um ponto só</b>. Quem usa escolhe onde quer ficar.",
+    "Um detalhe metodológico: a fronteira foi formada no conjunto de <b>desenvolvimento</b>, e aqui eu ploto esses mesmos prompts com a acurácia de <b>teste</b>. É por isso que ela não aparece como uma escada perfeita — é o ruído da transferência de dev para teste.",
+    "À <b>direita</b>, a evolução do hipervolume por geração, nas três execuções. No MOPrompt ele <b>sobe nas três</b>, partindo de cerca de 0,69 e chegando a 0,74, 0,80 e 0,70.",
+    "Já no EvoPrompt o hipervolume às vezes <b>cai</b> ao longo das gerações. E isso faz sentido: como ele otimiza só a acurácia, ele aceita trocar um prompt curto por um bem mais longo — e a métrica que considera custo e erro juntos piora. Essa variação entre sementes é justamente o motivo de eu ter rodado três vezes e reportado média e desvio."
+  ],
+  dica:"Aponte para cada figura ao falar “esquerda” e “direita”. O detalhe dev→teste antecipa uma pergunta certeira."
+},
+{
+  sec:"Análise qualitativa", ttl:"Dos prompts verbosos aos concisos", meta:1.5,
+  fala:[
+    "Olhar os prompts em si foi uma das partes mais interessantes. A semente <b>few-shot</b>, que carrega um exemplo resolvido dentro do prompt, tem cerca de <b>60 tokens</b>. A baseline chegou a um prompt de <b>28 tokens</b>: “você é um tutor de matemática, racionalize passo a passo”. E a melhor solução do MOPrompt tem só <b>18 tokens</b>: “resolva este problema matemático, fazendo passos lógicos”.",
+    "E aqui está o achado que responde a <span class='q'>QP3</span>: <b>100% das soluções da fronteira</b>, nas três execuções, convergiram para <b>zero-shot</b>. Nenhuma delas manteve exemplos.",
+    "A interpretação é direta: a pressão de minimizar tokens <b>eliminou os exemplos do few-shot</b>. Exemplos custam muitos tokens e, nesse cenário, a <b>concisão venceu a demonstração</b>."
+  ],
+  dica:"Pode ler os dois prompts em voz alta — é a parte mais concreta da apresentação e cai bem com a banca."
+},
+{
+  sec:"Discussão", ttl:"Respostas às QPs e limitações", meta:2,
+  fala:[
+    "Voltando às três questões de pesquisa.",
+    "<span class='q'>QP1</span>, reduzir custo sem comprometer a acurácia: a resposta é <b>parcial</b>. O compromisso global melhorou, com hipervolume maior, e a fronteira oferece soluções bem mais baratas. Mas no ponto único selecionado o ganho de acurácia foi modesto e não veio acompanhado de redução de custo.",
+    "<span class='q'>QP2</span>, comparação com o mono-objetivo: o MOPrompt entrega <b>de 3 a 6 soluções</b>, um catálogo de compromissos; o EvoPrompt entrega <b>uma única</b>, sem escolha.",
+    "<span class='q'>QP3</span>: <b>convergência total para zero-shot</b> sob a restrição de custo.",
+    "E as limitações, que eu prefiro apresentar eu mesmo. <b>Primeira</b>: a escala é reduzida, 70 problemas, e eu <b>não apliquei teste de significância estatística</b> — então diferenças pequenas devem ser lidas como indicativas, não conclusivas. <b>Segunda</b>: existe ruído entre desenvolvimento e teste. <b>Terceira</b>: o gerador é um modelo aberto de pequeno porte, o Qwen de 3 bilhões de parâmetros. E <b>quarta</b>: usei um avaliador único, o Gemma-2B — incluir o Sabiazinho-3 ficou como extensão."
+  ],
+  dica:"Abrace as limitações com tranquilidade, sem tom de desculpa. Mostrar que você conhece os pontos fracos passa maturidade."
+},
+{
+  sec:"Conclusão", ttl:"Contribuições, futuros e agradecimentos", meta:1.5,
+  fala:[
+    "Para concluir. As contribuições do trabalho são três: <b>estender o MOPrompt</b> do domínio de classificação para o <b>raciocínio com Chain-of-Thought</b>; fazer isso <b>em português</b>; e demonstrar que é viável com <b>modelos totalmente abertos</b> e sem custo de API.",
+    "O resultado principal é um <b>compromisso melhor entre eficácia e custo</b>, com hipervolume de <b>0,747 contra 0,689</b> da baseline, entregando um conjunto de soluções em vez de uma só. E as soluções convergiram para instruções concisas, o que vai na direção de <b>Green AI</b>: menos tokens, menos computação, menos custo.",
+    "Como trabalhos futuros: <b>ampliar a escala</b> e aplicar testes de significância, incluir o <b>Sabiazinho-3</b> como avaliador e experimentar <b>operadores maiores</b>.",
+    "Eu agradeço ao professor Gladston pela orientação, à banca pela leitura atenta do trabalho, e à minha família pelo apoio durante todo o curso. <b>Obrigado</b> — estou à disposição para as perguntas."
+  ],
+  dica:"Fale o “obrigado” devagar e pare. Não emende explicação depois — o silêncio aqui é seu amigo. Abra o painel de perguntas (tecla P)."
+}
+];
+
+const PERGUNTAS = [
+ ["Seus resultados têm significância estatística?",
+  "Não apliquei teste formal de significância — foram <b>3 execuções independentes em escala reduzida</b>, por limitação de GPU gratuita. Por isso eu trato o trabalho como um <b>estudo de viabilidade</b>, uma prova de conceito, e uso o <b>hipervolume</b> como indicador mais robusto, porque ele agrega toda a fronteira em vez de um único ponto. Ampliar a escala e aplicar testes de significância está nos trabalhos futuros."],
+ ["A acurácia de ~0,44 não é baixa?",
+  "É esperada: o <b>Gemma-2B é um modelo pequeno</b> e o GSM8K é difícil. O foco do trabalho não é o valor absoluto de acurácia, e sim a <b>relação entre acurácia e custo</b> e a comparação com a baseline <b>sob as mesmas condições</b>."],
+ ["O ganho de 0,440 vs 0,407 é pequeno. Vale a pena?",
+  "A contribuição não é um único ponto que domine a baseline, e sim oferecer uma <b>fronteira de opções</b> — de prompts curtos a longos — e um <b>melhor compromisso global</b>, com hipervolume maior. Para quem prioriza custo, o MOPrompt dá soluções de <b>18 tokens</b>; a baseline entrega só uma, mais cara."],
+ ["Por que o MOPrompt usou MAIS tokens no ponto selecionado (36,7 vs 28,7)?",
+  "Porque, para a comparação ser justa, eu selecionei a solução de <b>maior acurácia no conjunto de desenvolvimento</b> — e essa tende a ser a mais verbosa. Mas a fronteira inteira contém soluções bem mais baratas; o ponto único não representa a força do método, que é o <b>conjunto</b>."],
+ ["Por que não usou o GPT-4o mini, como no MOPrompt original?",
+  "Optei por um modelo aberto, o <b>Qwen2.5-3B</b>, por três motivos: elimina custo de API, é <b>reprodutível por qualquer pessoa</b> e se alinha à proposta de <b>Green AI</b>. Trocar por um modelo comercial maior é uma extensão natural."],
+ ["Por que não rodou o Sabiazinho-3?",
+  "O Sabiazinho-3 exige acesso via <b>API paga</b>. Nesta etapa eu priorizei uma avaliação totalmente gratuita e reprodutível com o Gemma-2B. Incluí-lo está indicado como trabalho futuro."],
+ ["O que exatamente é o hipervolume?",
+  "É a <b>área (ou volume) do espaço de objetivos que o conjunto de soluções domina</b> em relação a um ponto de referência. Na prática, quanto maior o hipervolume, melhor a fronteira — ela está mais próxima do ideal e melhor distribuída. É a métrica padrão para comparar algoritmos multi-objetivo."],
+ ["Qual a diferença real entre o MOPrompt e o EvoPrompt?",
+  "O EvoPrompt é <b>mono-objetivo</b>: só maximiza a acurácia e devolve uma solução. O MOPrompt é <b>multi-objetivo</b>, com NSGA-II: otimiza acurácia e custo ao mesmo tempo e devolve um <b>conjunto de soluções Pareto-ótimas</b>, deixando o usuário escolher o compromisso."],
+ ["Como garante que não houve overfitting dos prompts?",
+  "Separei os dados em <b>desenvolvimento</b> (usado na evolução) e <b>teste</b> (nunca visto durante a otimização, usado só na avaliação final). Todos os números reportados no teste vêm dessa partição isolada."],
+ ["Qual é a sua contribuição original?",
+  "Estender o framework MOPrompt, originalmente validado em classificação, para a tarefa de <b>Chain-of-Thought</b>; fazê-lo <b>em português</b>; e demonstrar a viabilidade com <b>modelos totalmente abertos e sem custo</b>. Além disso, a análise honesta do compromisso e o achado da convergência para zero-shot."],
+ ["Não sei responder…",
+  "“É uma ótima observação. Eu <b>não avaliei esse ponto</b>, mas minha intuição é que iria na direção X — e é um bom trabalho futuro.” <b>Honestidade conta pontos; chute detona.</b>"]
+];
+
+/* =========================== lógica =========================== */
+const $ = id => document.getElementById(id);
+const stage = $("stage");
+let i = 0, fs = 2.15;
+let running = false, tTotal = 0, tSlide = 0, tick = null;
+let auto = false, rafId = null, speed = 0.45;
+
+const META_TOTAL = SLIDES.reduce((a,s)=>a+s.meta,0);
+const mmss = s => Math.floor(s/60) + ":" + String(Math.floor(s%60)).padStart(2,"0");
+
+/* ---- render ---- */
+function render(){
+  const s = SLIDES[i];
+  stage.innerHTML =
+    '<div class="slide-head">' +
+      '<span class="num">' + (i+1) + '</span>' +
+      '<span class="sec">' + s.sec + '</span>' +
+      '<span class="ttl">' + s.ttl + '</span>' +
+    '</div>' +
+    '<div class="fala">' + s.fala.map(p => "<p>"+p+"</p>").join("") + '</div>' +
+    '<div class="dica"><span>Dica</span><span>' + s.dica + '</span></div>';
+  stage.scrollTop = 0;
+  $("cNow").textContent = i+1;
+  $("gSlide").textContent = "meta " + mmss(s.meta*60);
+  $("barFill").style.width = ((i+1)/SLIDES.length*100) + "%";
+  tSlide = 0;
+  paint();
+}
+
+/* ---- cronômetro ---- */
+function paint(){
+  $("tSlide").textContent = mmss(tSlide);
+  $("tTotal").textContent = mmss(tTotal);
+  const lim = SLIDES[i].meta*60, c = $("clkSlide");
+  c.classList.toggle("over", tSlide > lim);
+  c.classList.toggle("warn", tSlide > lim*0.75 && tSlide <= lim);
+}
+function toggleTimer(force){
+  running = (force === undefined) ? !running : force;
+  $("bTimer").textContent = running ? "⏸ Pausar" : "▶ Cronômetro";
+  $("bTimer").classList.toggle("on", running);
+  clearInterval(tick);
+  if (running) tick = setInterval(()=>{ tTotal++; tSlide++; paint(); }, 1000);
+}
+function resetTimer(){
+  toggleTimer(false); tTotal = 0; tSlide = 0; paint();
+}
+
+/* ---- navegação ---- */
+function go(n){
+  const novo = Math.min(Math.max(n,0), SLIDES.length-1);
+  if (novo === i) return;
+  i = novo; render();
+  if (!running && tTotal === 0) toggleTimer(true);   /* arranca no 1º avanço */
+}
+
+/* ---- auto-rolagem ---- */
+function loop(){
+  if (!auto) return;
+  stage.scrollTop += speed;
+  rafId = requestAnimationFrame(loop);
+}
+function toggleAuto(force){
+  auto = (force === undefined) ? !auto : force;
+  $("bAuto").classList.toggle("on", auto);
+  $("bAuto").textContent = auto ? "Auto-rolagem ("+speed.toFixed(2)+")" : "Auto-rolagem";
+  cancelAnimationFrame(rafId);
+  if (auto) rafId = requestAnimationFrame(loop);
+}
+
+/* ---- fonte ---- */
+function setFs(v){
+  fs = Math.min(Math.max(v, 1.1), 4.5);
+  document.documentElement.style.setProperty("--fs", fs+"rem");
+  try{ localStorage.setItem("tp_fs", fs); }catch(e){}
+}
+
+/* ---- painel de perguntas ---- */
+$("qaList").innerHTML = PERGUNTAS.map((q,n)=>
+  '<article><h3>'+(n+1)+'. '+q[0]+'</h3><p>'+q[1]+'</p></article>').join("");
+function qa(force){
+  const el = $("qa");
+  const abrir = (force === undefined) ? !el.classList.contains("show") : force;
+  el.classList.toggle("show", abrir);
+}
+
+/* ---- botões ---- */
+$("bPrev").onclick  = () => go(i-1);
+$("bNext").onclick  = () => go(i+1);
+$("tapL").onclick   = () => go(i-1);
+$("tapR").onclick   = () => go(i+1);
+$("bTimer").onclick = () => toggleTimer();
+$("bReset").onclick = () => resetTimer();
+$("bAuto").onclick  = () => toggleAuto();
+$("bPlus").onclick  = () => setFs(fs+0.15);
+$("bMinus").onclick = () => setFs(fs-0.15);
+$("bQa").onclick    = () => qa(true);
+$("bQaClose").onclick = () => qa(false);
+$("bFull").onclick  = () => {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen();
+};
+
+/* ---- teclado ---- */
+document.addEventListener("keydown", e => {
+  const k = e.key;
+  if (k === "Escape"){ qa(false); return; }
+  if (k === "ArrowRight" || k === " " || k === "PageDown" || k === "Enter"){ e.preventDefault(); go(i+1); }
+  else if (k === "ArrowLeft" || k === "PageUp"){ e.preventDefault(); go(i-1); }
+  else if (k === "ArrowDown"){ e.preventDefault(); stage.scrollTop += 90; }
+  else if (k === "ArrowUp"){ e.preventDefault(); stage.scrollTop -= 90; }
+  else if (k === "Home"){ i = 0; render(); }
+  else if (k === "End"){ i = SLIDES.length-1; render(); }
+  else if (k === "+" || k === "="){ setFs(fs+0.15); }
+  else if (k === "-" || k === "_"){ setFs(fs-0.15); }
+  else if (k === "t" || k === "T"){ toggleTimer(); }
+  else if (k === "r" || k === "R"){ resetTimer(); }
+  else if (k === "a" || k === "A"){ toggleAuto(); }
+  else if (k === "p" || k === "P"){ qa(); }
+  else if (k === "f" || k === "F"){ $("bFull").onclick(); }
+  else if (k === "]"){ speed = Math.min(speed+0.1, 3); if(auto) toggleAuto(true); }
+  else if (k === "["){ speed = Math.max(speed-0.1, 0.1); if(auto) toggleAuto(true); }
+  else if (/^[1-9]$/.test(k)){ i = Math.min(parseInt(k)-1, SLIDES.length-1); render(); }
+});
+
+/* ---- início ---- */
+$("cTot").textContent = SLIDES.length;
+document.querySelector(".clock:last-child .goal").textContent = "meta ~" + mmss(META_TOTAL*60);
+try{ const sv = parseFloat(localStorage.getItem("tp_fs")); if (sv) fs = sv; }catch(e){}
+setFs(fs);
+render();
+</script>
+</body>
+</html>
