@@ -206,9 +206,11 @@ const SLIDES = [
 {
   sec:"Capa", ttl:"Abertura e apresentação do trabalho", meta:0.5,
   fala:[
-    "Bom dia a todos. Meu nome é <b>Fábio Tavares Pinto</b> e vou apresentar o meu Trabalho de Conclusão de Curso, intitulado <b>“Evolução Semântica Multi-Objetivo para Otimização de Prompts de Chain-of-Thought”</b>.",
-    "O trabalho foi orientado pelo <b>professor Gladston Juliano Prates Moreira</b>, e eu agradeço desde já à banca examinadora, os professores <b>Ivan Meneghini</b> e <b>Sara Pinheiro Câmara</b>, por aceitarem avaliá-lo.",
-    "Em uma frase, para situar vocês: eu proponho um framework evolutivo que, em vez de perseguir apenas a acurácia, <b>equilibra acurácia e custo em tokens</b> na construção de prompts de raciocínio."
+    "Boa tarde a todos! Vamos dar início à minha apresentação.",
+    "Gostaria de agradecer ao <b>Ivan</b> e à <b>Sara</b> por aceitarem participar da banca do meu TCC, e ao <b>professor Gladston</b> pela orientação ao longo do trabalho.",
+    "O título do meu trabalho é <b>“Evolução Semântica Multi-Objetivo para Otimização de Prompts de Chain-of-Thought”</b>.",
+    "Nele, eu proponho um framework evolutivo que, em vez de otimizar um objetivo só, <b>equilibra acurácia e custo em tokens</b> na construção de prompts de raciocínio.",
+    "Para começar, vou explicar o problema que motivou o trabalho."
   ],
   dica:"Sem pressa aqui. Diga o título por inteiro, olhando para a banca — é a única vez que ele é falado."
 },
@@ -406,7 +408,8 @@ function go(n){
   const novo = Math.min(Math.max(n,0), SLIDES.length-1);
   if (novo === i) return;
   i = novo; render();
-  if (!running && tTotal === 0) toggleTimer(true);   /* arranca no 1º avanço */
+  /* o cronometro NAO arranca sozinho: so no botao (ou na tecla T).
+     Uma vez ligado, passar de slide nao para nada — so zera o parcial. */
 }
 
 /* ---- auto-rolagem ---- */
