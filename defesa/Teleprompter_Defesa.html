@@ -34,6 +34,8 @@
   }
   .counter{font-size:.95rem; color:var(--dim); font-variant-numeric:tabular-nums}
   .counter b{color:var(--txt); font-size:1.15rem}
+  #elo{margin-left:.6rem; font-size:.72rem; color:var(--ok); font-weight:700}
+  #elo.off{display:none}
   .clocks{margin-left:auto; display:flex; gap:1.6rem; align-items:center}
   .clock{text-align:right; font-variant-numeric:tabular-nums; line-height:1.15}
   .clock .lbl{font-size:.62rem; letter-spacing:.12em; text-transform:uppercase; color:var(--dim)}
@@ -146,7 +148,7 @@
 <header>
   <div>
     <div class="kicker">Teleprompter · Defesa TCC II</div>
-    <div class="counter">slide <b id="cNow">1</b> de <b id="cTot">12</b></div>
+    <div class="counter">slide <b id="cNow">1</b> de <b id="cTot">12</b><span id="elo"></span></div>
   </div>
   <div class="clocks">
     <div class="clock slide" id="clkSlide">
@@ -178,10 +180,11 @@
     <button id="bAuto">Auto-rolagem</button>
     <button id="bMinus">A−</button>
     <button id="bPlus">A+</button>
+    <button id="bSlides">▦ Abrir slides</button>
     <button id="bQa">Perguntas da banca</button>
     <button id="bFull">⛶ Tela cheia</button>
     <div class="keys">
-      <kbd>→</kbd><kbd>espaço</kbd> avança · <kbd>←</kbd> volta · <kbd>T</kbd> cronômetro ·
+      <kbd>→</kbd><kbd>espaço</kbd> avança slide+teleprompter · <kbd>←</kbd> volta · <kbd>S</kbd> slides · <kbd>T</kbd> cronômetro ·
       <kbd>A</kbd> rolagem · <kbd>P</kbd> perguntas · <kbd>F</kbd> tela cheia · <kbd>+/−</kbd> fonte
     </div>
   </div>
@@ -376,6 +379,7 @@ function render(){
   $("barFill").style.width = ((i+1)/SLIDES.length*100) + "%";
   tSlide = 0;
   paint();
+  pintaSlide();      /* mantem a janela do projetor no mesmo slide */
 }
 
 /* ---- cronômetro ---- */
@@ -464,7 +468,7 @@ $("bFull").onclick  = () => {
 };
 
 /* ---- teclado ---- */
-document.addEventListener("keydown", e => {
+function teclado(e){
   const k = e.key;
   acorda();
   if (k === "Escape"){ qa(false); return; }
@@ -481,10 +485,59 @@ document.addEventListener("keydown", e => {
   else if (k === "a" || k === "A"){ toggleAuto(); }
   else if (k === "p" || k === "P"){ qa(); }
   else if (k === "f" || k === "F"){ $("bFull").onclick(); }
+  else if (k === "s" || k === "S"){ abrirSlides(); }
   else if (k === "]"){ speed = Math.min(speed+0.1, 3); if(auto) toggleAuto(true); }
   else if (k === "["){ speed = Math.max(speed-0.1, 0.1); if(auto) toggleAuto(true); }
   else if (/^[1-9]$/.test(k)){ i = Math.min(parseInt(k)-1, SLIDES.length-1); render(); }
-});
+}
+document.addEventListener("keydown", teclado);
+
+/* ============== janela dos slides (vai para o projetor) ==============
+   Abre uma janela-filha em branco, da mesma origem desta pagina, e
+   desenha o slide nela. Como e filha, o foco do teclado continua aqui:
+   a setinha avanca o teleprompter E o slide, de uma vez so.
+   A roda do mouse NAO passa de slide: ela so rola o texto da fala. */
+const CHAVE = "tp_slide", ALVO = "tp_alvo", VIVO = "tp_projetor_vivo";
+
+/* pre-carrega as 12 imagens: quando a tela do projetor pedir, ja estao prontas */
+try{ SLIDES.forEach((_, n) => { const im = new Image(); im.src = "slides_png/Slide"+(n+1)+".PNG"; }); }catch(e){}
+
+/* anota o slide atual; a tela do projetor le isso e acompanha */
+function pintaSlide(){
+  try{ localStorage.setItem(CHAVE, i+1); }catch(e){}
+}
+
+function abrirSlides(){
+  pintaSlide();
+  const j = window.open("Slides_Projetor.html", "slidesDefesa", "width=1280,height=720");
+  if (!j){
+    alert("O navegador bloqueou a janela.\n\nAbra o arquivo Slides_Projetor.html na mao " +
+          "(duplo clique na pasta defesa) — ele sincroniza do mesmo jeito.");
+    return;
+  }
+  setTimeout(()=>window.focus(), 300);   /* o teclado volta para o teleprompter */
+}
+
+/* o projetor avisa que esta vivo; e pode mandar a setinha de volta */
+let ultimoAlvo = "";
+try{ ultimoAlvo = localStorage.getItem(ALVO) || ""; }catch(e){}  /* ignora o que sobrou */
+function ouveProjetor(){
+  let vivo = 0, alvo = "";
+  try{ vivo = +(localStorage.getItem(VIVO) || 0); alvo = localStorage.getItem(ALVO) || ""; }catch(e){}
+  const ligado = Date.now() - vivo < 3000;
+  $("elo").textContent = ligado ? "● slides ligados" : "";
+  $("elo").classList.toggle("off", !ligado);
+  $("bSlides").classList.toggle("on", ligado);
+  $("bSlides").textContent = ligado ? "▦ Slides ligados" : "▦ Abrir slides";
+
+  if (alvo && alvo !== ultimoAlvo){
+    ultimoAlvo = alvo;
+    const n = parseInt(alvo, 10);
+    if (!isNaN(n) && n >= 1 && n <= SLIDES.length && n-1 !== i) go(n-1);
+  }
+}
+setInterval(ouveProjetor, 150);
+$("bSlides").onclick = abrirSlides;
 
 /* ---- início ---- */
 $("cTot").textContent = SLIDES.length;
