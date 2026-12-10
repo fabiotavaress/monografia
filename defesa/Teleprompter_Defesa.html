@@ -279,24 +279,24 @@ const SLIDES = [
 {
   sec:"Metodologia", ttl:"O MOPrompt adaptado — slide central", meta:3,
   fala:[
-    "Esse é o coração do trabalho, e eu começo deixando claro <b>o que é de quem</b>. O framework é o <b>MOPrompt</b>, de Câmara e colegas, de 2025 — que esta banca conhece melhor do que ninguém. Então eu recapitulo a formalização em meio minuto, porque ela é a base do que eu mudei, e uso o resto do slide na <b>minha instanciação</b>.",
-    "A formalização é <b>bi-objetiva</b>: dado um prompt, eu minimizo um vetor de duas componentes — o <b>custo em tokens</b> e o <b>erro</b>, que é um menos a acurácia. Como os dois objetivos estão em conflito, a resposta não é uma solução única, e sim um <b>conjunto de compromissos</b>: a fronteira de Pareto.",
-    "O ciclo tem quatro etapas, e as <b>duas últimas são do framework</b> como ele foi publicado. A etapa 3 avalia cada filho nos dois objetivos, e a etapa 4 é o <b>NSGA-II</b>, que seleciona por ordenação de dominância e distância de multidão — é o que mantém a diversidade ao longo de toda a fronteira.",
-    "A <b>etapa 1 é a minha adaptação</b>: a população inicial não é mais de instruções de classificação, e sim de <b>prompts-semente de Chain-of-Thought</b> escritos à mão — o “vamos pensar passo a passo”, de Kojima, e demonstrações <i>few-shot</i> de raciocínio matemático, de Wei. Isso muda a matéria-prima da busca: o que evolui aqui é <b>cadeia de raciocínio</b>.",
-    "A <b>etapa 2 também é minha</b>: o operador genético continua sendo um LLM que recebe dois pais e devolve um filho mais conciso, mas eu troquei o operador comercial por um <b>modelo aberto</b>, o Qwen2.5-3B-Instruct. Isso zera o custo de API e deixa o experimento inteiro reproduzível em uma GPU gratuita.",
-    "Resumindo a caixa de baixo — o que eu mudei em relação ao MOPrompt original: a <b>tarefa</b>, de análise de sentimentos para raciocínio em português; as <b>sementes</b>, de classificação para Chain-of-Thought; e o <b>operador</b>, de comercial para aberto. O resto do ciclo é deles — e é justamente por isso que a comparação com o trabalho original se sustenta."
+    "Então, como eu adaptei o MOPrompt: foram <b>três alterações</b> para levar a abordagem até o raciocínio — a <b>tarefa</b>, as <b>sementes</b> e o <b>operador</b>. O resto do ciclo é igual ao framework original.",
+    "<b>Primeira alteração, a tarefa.</b> Em vez de classificação de sentimentos, eu utilizei o <b>GSM8K traduzido para o português</b> — uma base de problemas matemáticos escolares, em que o prompt precisa induzir uma cadeia de passos até a resposta.",
+    "<b>Segunda alteração, as sementes</b>, que é a primeira etapa do diagrama. A população inicial não é mais de instruções de classificação, e sim de <b>prompts de Chain-of-Thought</b> escritos à mão, de dois tipos: <b>zero-shot</b> e <b>few-shot</b>.",
+    "<b>Terceira alteração, o operador</b>, que é a segunda etapa. Ele continua sendo um LLM que recebe dois prompts-pais e devolve um filho mais conciso, mas eu troquei o modelo comercial do trabalho original, que era o <b>GPT-4o mini</b>, pelo <b>Qwen2.5-3B-Instruct</b>, que é aberto. Isso zera o custo de API e deixa o experimento reproduzível em uma GPU gratuita.",
+    "As <b>etapas 3 e 4 eu não mexi</b>: a avaliação bi-objetiva de cada filho e a seleção pelo <b>NSGA-II</b>, por ordenação de dominância e distância de multidão, que é o que mantém a diversidade da fronteira."
   ],
-  dica:"A banca é autora do MOPrompt: não explique o framework como novidade. O peso do slide está nas etapas 1 e 2 e na caixa verde — o que você trocou."
+  dica:"Diga as três alterações na primeira frase e só depois destrinche uma a uma, apontando para as etapas 1 e 2 do diagrama."
 },
 {
   sec:"Experimento", ttl:"Configuração experimental", meta:1.5,
   fala:[
-    "A configuração experimental, em resumo. O gerador, que faz o papel de operador, é o <b>Qwen2.5-3B-Instruct</b>. O avaliador, que calcula o fitness resolvendo os problemas, é o <b>Gemma-2B</b>.",
-    "A base é o <b>GSM8K traduzido para o português</b>, com <b>70 problemas</b>, divididos em <b>20 de desenvolvimento e 50 de teste</b>. Essa separação é fundamental: a evolução só vê os 20 de desenvolvimento, e os 50 de teste ficam intocados até a avaliação final — é o que impede que o resultado fique viciado.",
-    "População de <b>8</b> indivíduos, <b>6 gerações</b> e <b>3 execuções independentes</b> com sementes diferentes. A baseline é o <b>EvoPrompt</b>, que é mono-objetivo. As métricas são acurácia por correspondência exata, número de tokens e hipervolume.",
-    "Tudo isso rodou no <b>Google Colab, em uma GPU T4, sem nenhum custo</b> — e isso é parte da proposta: ser reprodutível por qualquer pessoa, alinhado à ideia de <b>Green AI</b>."
+    "A tabela tem a configuração inteira. Eu não vou ler número por número — prefiro explicar as escolhas que estão por trás dela.",
+    "São <b>dois modelos</b>, com papéis bem diferentes. Um <b>escreve</b> os prompts: é o operador, o <b>Qwen</b>. O outro <b>resolve</b> os problemas de matemática usando esses prompts, e é o desempenho dele que vira a nota do indivíduo: é o avaliador, o <b>Gemma</b>. Quem está sendo avaliado, o tempo todo, é o prompt — nunca o modelo.",
+    "A base eu dividi em duas partes, e essa é a decisão mais importante do slide. A evolução só enxerga a parte de <b>desenvolvimento</b>; a parte de <b>teste</b> fica guardada, intocada, até o fim. Se eu deixasse o algoritmo evoluir olhando o teste, ele acabaria se moldando àqueles problemas específicos, e o número final não valeria nada.",
+    "A escala é modesta, e isso foi <b>escolha</b>, não descuido: tudo tinha que caber em uma GPU gratuita do Google Colab. Eu preferi um experimento que <b>qualquer pessoa consegue repetir sem pagar nada</b> a um experimento maior que ninguém conseguiria reproduzir.",
+    "E a comparação é com o <b>EvoPrompt</b>, o método mono-objetivo mais conhecido dessa linha. Eu implementei ele <b>nas mesmas condições</b> que o meu, para a diferença vir do método e não do ambiente."
   ],
-  dica:"Dois pontos que a banca costuma cobrar: por que dev/teste separados (não viciar) e por que modelos abertos (custo zero + reprodutibilidade)."
+  dica:"Não leia a tabela — ela está na tela. As duas perguntas prováveis aqui são por que separar desenvolvimento de teste e por que modelos abertos."
 },
 {
   sec:"Resultados", ttl:"MOPrompt vs. EvoPrompt", meta:2,
