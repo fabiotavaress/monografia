@@ -256,15 +256,17 @@ const SLIDES = [
   dica:"Leia as três QPs com ritmo, sem comentar cada uma — elas voltam no slide 11."
 },
 {
-  sec:"Fundamentação", ttl:"Conceitos-chave", meta:2,
+  sec:"Fundamentação", ttl:"Conceitos-chave", meta:2.5,
   fala:[
-    "Quatro conceitos sustentam o trabalho; vou passar rápido por eles.",
+    "Seis conceitos sustentam o trabalho; vou passar rápido por eles.",
     "<b>Chain-of-Thought</b> é a técnica que induz o modelo a gerar passos intermediários de raciocínio antes de dar a resposta final.",
     "<b>Algoritmos evolutivos</b> são uma busca populacional inspirada na evolução natural: eu mantenho um conjunto de candidatos e aplico seleção, cruzamento e mutação ao longo de gerações.",
     "<b>Dominância de Pareto</b> é o que formaliza o compromisso entre objetivos: uma solução A domina uma solução B se <b>não perde em nenhum objetivo e ganha em pelo menos um</b>. As soluções que ninguém domina formam a fronteira de Pareto, e o <b>NSGA-II</b> é o algoritmo que aproxima essa fronteira mantendo a diversidade.",
-    "E o <b>hipervolume</b> é a métrica que resume a qualidade da fronteira inteira: ele mede o quanto o conjunto de soluções cobre o espaço acurácia versus custo. <b>Quanto maior o hipervolume, melhor a fronteira.</b>"
+    "E o <b>hipervolume</b> é a métrica que resume a qualidade da fronteira inteira: ele mede o quanto o conjunto de soluções cobre o espaço acurácia versus custo. <b>Quanto maior o hipervolume, melhor a fronteira.</b>",
+    "Por fim, o Chain-of-Thought aparece de <b>duas formas</b>. No <b>zero-shot</b>, o prompt traz só a instrução — algo como “resolva passo a passo” — e o modelo se vira sozinho. No <b>few-shot</b>, o prompt carrega junto um <b>exemplo já resolvido</b>, para o modelo copiar o formato.",
+    "A diferença prática entre as duas é o <b>tamanho</b>: o exemplo do few-shot custa dezenas de tokens. E as duas são o ponto de partida do meu experimento — a população inicial tem prompts dos dois tipos."
   ],
-  dica:"Hipervolume é uma das perguntas mais prováveis da banca. Fale essa definição com segurança — ela está pronta no painel de perguntas."
+  dica:"Zero-shot e few-shot voltam na QP3. Aqui só planta os dois nomes, sem adiantar o resultado. Hipervolume é pergunta provável: a definição está no painel."
 },
 {
   sec:"Estado da arte", ttl:"Trabalhos relacionados", meta:1.5,
