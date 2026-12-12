@@ -93,7 +93,9 @@ A comparação entre as abordagens apoia-se em métricas que capturam, de forma 
     \item \textbf{Hipervolume:} indicador de qualidade multi-objetivo que mede a área do espaço objetivo dominada pelo conjunto de soluções em relação a um ponto de referência fixo \cite{deb2002fast}. Por sintetizar simultaneamente a convergência e a diversidade da fronteira, o hipervolume é adotado como métrica principal na comparação entre o MOPrompt e a \textit{baseline} mono-objetivo.
 \end{itemize}
 
-Para reduzir o efeito da estocasticidade inerente aos operadores baseados em LLM e ao processo evolutivo, cada configuração experimental é executada em múltiplas repetições independentes, com sementes aleatórias distintas, sendo os resultados reportados por meio de medidas de tendência central e de dispersão.
+Para reduzir o efeito da estocasticidade inerente aos operadores baseados em LLM e ao processo evolutivo, cada configuração experimental é executada em múltiplas repetições independentes, com sementes aleatórias distintas -- isto é, valores diferentes
+de inicialização do gerador de números pseudoaleatórios, de modo que cada repetição percorra uma
+trajetória de busca própria --, sendo os resultados reportados por meio de medidas de tendência central e de dispersão.
 
 \subsection{Parâmetros e Baseline}
 

@@ -33,3 +33,6 @@ Monografia_2/Monografia.pdf
 
 # Anotacoes privadas da banca (o repositorio e publico)
 CORRECOES_BANCA.md
+
+# Pacote gerado para subir ao Overleaf
+*.zip

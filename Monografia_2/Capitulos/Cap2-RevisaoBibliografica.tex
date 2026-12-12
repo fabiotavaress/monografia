@@ -107,7 +107,9 @@ modelo. Três estratégias de \textit{prompting} são fundamentais para o entend
 
 Neste trabalho as três estratégias não concorrem entre si: o \textit{Chain-of-Thought} é a técnica cujo
 \textit{prompt} se quer otimizar, enquanto \textit{zero-shot} e \textit{few-shot} definem a forma das
-instruções que compõem a população inicial. Parte dos \textit{prompts}-semente é redigida no estilo
+instruções que compõem a população inicial. Essas instruções iniciais, escritas manualmente e das quais
+o processo evolutivo deriva todas as demais por cruzamento e mutação, são chamadas de
+\textit{prompts}-semente. Parte delas é redigida no estilo
 \textit{Zero-shot CoT}, apenas instruindo o modelo a raciocinar passo a passo; outra parte, no estilo
 \textit{Few-shot CoT}, acrescentando exemplos já resolvidos. Cabe ao processo evolutivo decidir qual dos
 dois estilos resiste à pressão simultânea de acurácia e custo -- questão formulada na QP3 e respondida no
