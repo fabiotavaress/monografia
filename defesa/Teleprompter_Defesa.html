@@ -202,6 +202,7 @@
     <button id="bPlus">A+</button>
     <button id="bGrifo">✏ Grifar</button>
     <button id="bEdita">✎ Editar</button>
+    <button id="bExporta">⬇ Salvar alterações</button>
     <button id="bSlides">▦ Abrir slides</button>
     <button id="bQa">Perguntas da banca</button>
     <button id="bFull">⛶ Tela cheia</button>
@@ -679,6 +680,23 @@ stage.addEventListener("keydown", e => {
   }
 }, true);
 
+/* Baixa o que VOCE editou e grifou, para gravar de vez no arquivo.
+   O que esta no navegador some se trocar de maquina ou limpar os dados. */
+function exportaMinhasAlteracoes(){
+  const dados = JSON.stringify({
+    textos: textos, grifos: grifos,
+    quando: new Date().toLocaleString("pt-BR")
+  }, null, 1);
+  const a = document.createElement("a");
+  const url = URL.createObjectURL(new Blob([dados], {type: "application/json"}));
+  a.href = url;
+  a.download = "minhas_alteracoes_teleprompter.json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
 function restauraTexto(){
   delete textos[i];
   salvaTextos();
@@ -686,6 +704,7 @@ function restauraTexto(){
 }
 
 $("bEdita").onclick = () => modoEdita();
+$("bExporta").onclick = exportaMinhasAlteracoes;
 
 /* ---- painel de perguntas ---- */
 $("qaList").innerHTML = PERGUNTAS.map((q,n)=>
