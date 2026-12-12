@@ -23,22 +23,11 @@ comparável a engenheiros humanos, ao adotar uma estratégia iterativa de geraç
 candidatos. Apesar dos resultados promissores, o APE opera em um contexto mono-objetivo, buscando
 exclusivamente maximizar a acurácia da tarefa-alvo.
 
-Na mesma linha, o \textit{Promptbreeder} \cite{fernando2024promptbreeder} propôs um mecanismo
-auto-referencial de evolução de \textit{prompts}, no qual o próprio modelo é utilizado para refinar iterativamente
-tanto as instruções quanto as estratégias de mutação. Embora inovador, o método permanece limitado a um
-único objetivo de desempenho, ignorando o custo computacional associado ao tamanho do contexto.
-
-O trabalho de \citeonline{li2023spell} introduziu o SPELL (\textit{Semantic Prompt
-Evolution based on a LLM}), que explora a capacidade semântica de LLMs como operadores de evolução.
-Todavia, o SPELL opera de forma auto-referencial e mono-objetivo, sem modelar explicitamente a relação
-custo-desempenho.
-
-Os três métodos compartilham com este trabalho a ideia central de usar o próprio LLM como operador de
-busca sobre o texto da instrução, e é dessa linha que o MOPrompt herda os operadores semânticos empregados
-aqui. A diferença está no critério que orienta a busca: APE, \textit{Promptbreeder} e SPELL tratam a
-acurácia como objetivo único, de modo que nada no processo evolutivo impede o \textit{prompt} de crescer
-indefinidamente. É esse ponto que este trabalho altera, ao tornar o custo em \textit{tokens} um segundo
-objetivo de mesmo peso.
+É dessa linha que este trabalho herda a ideia central de usar o próprio LLM como operador de busca sobre
+o texto da instrução -- mecanismo que o MOPrompt adota e que a subseção seguinte retoma em sua vertente
+evolutiva. O que ela não resolve é o critério que orienta a busca: tratada a acurácia como objetivo único,
+nada no processo impede o \textit{prompt} de crescer indefinidamente. É esse ponto que este trabalho
+altera, ao tornar o custo em \textit{tokens} um segundo objetivo de mesmo peso.
 
 \subsection{Algoritmos Evolutivos para Otimização de Prompts}
 
@@ -71,20 +60,18 @@ A Tabela~\ref{tab:trabalhos_relacionados} sintetiza as principais característic
 \caption{Comparação entre os principais trabalhos relacionados e a proposta desta pesquisa.}
 \label{tab:trabalhos_relacionados}
 \small
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lcccc}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccccc}
 \hline
-\textbf{Trabalho} & \textbf{LLM como} & \textbf{Multi-} & \textbf{Língua} & \textbf{Custo vs.} \\
-                  & \textbf{operador}  & \textbf{objetivo} & \textbf{PT}   & \textbf{Acurácia}  \\
+\textbf{Trabalho} & \textbf{LLM como} & \textbf{Multi-} & \textbf{Língua} & \textbf{Custo vs.} & \textbf{Raciocínio} \\
+                  & \textbf{operador}  & \textbf{objetivo} & \textbf{PT}   & \textbf{Acurácia}  & \textbf{(CoT)} \\
 \hline
-APE \cite{zhou2022large}                               & Sim & Não & Não & Não \\
-Promptbreeder \cite{fernando2024promptbreeder}          & Sim & Não & Não & Não \\
-SPELL \cite{li2023spell}                               & Sim & Não & Não & Não \\
-EvoPrompt \cite{guo2024connecting}                      & Sim & Não & Não & Não \\
-EMO-Prompts \cite{baumann2024evolutionary}             & Não & Sim & Não & Não \\
-\citeonline{oliveira2024toxic}                          & Sim & Não & Sim & Não \\
-MOPrompt \cite{moprompt2025}                           & Sim & Sim & Sim & Sim \\
-\textbf{Este trabalho}                                 & \textbf{Sim} & \textbf{Sim} & \textbf{Sim} & \textbf{Sim} \\
+APE \cite{zhou2022large}                               & Sim & Não & Não & Não & Não \\
+EvoPrompt \cite{guo2024connecting}                      & Sim & Não & Não & Não & Não \\
+EMO-Prompts \cite{baumann2024evolutionary}             & Não & Sim & Não & Não & Não \\
+\citeonline{oliveira2024toxic}                          & Sim & Não & Sim & Não & Não \\
+MOPrompt \cite{moprompt2025}                           & Sim & Sim & Sim & Sim & Não \\
+\textbf{Este trabalho}                                 & \textbf{Sim} & \textbf{Sim} & \textbf{Sim} & \textbf{Sim} & \textbf{Sim} \\
 \hline
 \end{tabular}
 \fonte{Elaborada pelo autor.}
