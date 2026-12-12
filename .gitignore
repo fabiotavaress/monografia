@@ -30,3 +30,6 @@ experimentos/resultados/
 # PDF compilado dentro da pasta-fonte (o PDF final fica na raiz do repo)
 Monografia_2/Monografia.pdf
 *.brf
+
+# Anotacoes privadas da banca (o repositorio e publico)
+CORRECOES_BANCA.md
