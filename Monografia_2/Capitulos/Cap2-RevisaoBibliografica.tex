@@ -1,7 +1,7 @@
 \chapter{Revisão Bibliográfica} \label{RevisaoBibliografica}
 
 Este capítulo apresenta a fundamentação teórica e os trabalhos relacionados ao tema desta pesquisa, que se
-insere na interseção entre engenharia de \textit{prompts}, Cadeia de Pensamento (\textit{Chain-of-Thought}), algoritmos evolutivos e otimização multi-objetivo aplicados a LLMs. A revisão aqui
+insere na interseção entre engenharia de \textit{prompts}, CoT, algoritmos evolutivos e otimização multi-objetivo aplicados a LLMs. A revisão aqui
 apresentada segue os critérios de \citeonline{marconi2003} para a delimitação do problema, a identificação do estado
 da arte e a justificativa da contribuição científica proposta.
 
@@ -49,7 +49,7 @@ Uma contribuição relevante no cenário nacional é o trabalho de \citeonline{o
 O presente trabalho inspira-se diretamente no MOPrompt \cite{moprompt2025}, um \textit{framework} de
 otimização evolutiva multi-objetivo que busca
 simultaneamente maximizar a acurácia e minimizar o comprimento do \textit{prompt} (medido em \textit{tokens}). Ao contrário
-dos métodos discutidos anteriormente, que otimizam um único objetivo e focam majoritariamente em instruções diretas, a proposta deste trabalho é estender o uso do MOPrompt para a otimização de \textit{prompts} de Cadeia de Pensamento (\textit{Chain-of-Thought}). 
+dos métodos discutidos anteriormente, que otimizam um único objetivo e focam majoritariamente em instruções diretas, a proposta deste trabalho é estender o uso do MOPrompt para a otimização de \textit{prompts} de CoT. 
 
 Enquanto os experimentos originais do MOPrompt validaram o mapeamento da fronteira de Pareto em tarefas de classificação simples, este trabalho aprofunda a análise dos compromissos entre desempenho e custo computacional em cenários que exigem raciocínio complexo. Como o \textit{Chain-of-Thought} eleva inerentemente a verbosidade das respostas e requisições, a aplicação da otimização multi-objetivo torna-se ainda mais crítica para a viabilidade operacional de modelos em língua portuguesa.
 
